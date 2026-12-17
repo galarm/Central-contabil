@@ -8,6 +8,7 @@ public partial class Aplicativo : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        TemaEscuro.Registrar();
         DispatcherUnhandledException += (_, ev) =>
         {
             MessageBox.Show(ev.Exception is ErroApi ? ev.Exception.Message : $"Erro inesperado: {ev.Exception.Message}",

@@ -66,7 +66,7 @@ public partial class DocumentosPagina : UserControl, IPagina
         }
         Grade.ItemsSource = lista.Select(d => new LinhaDocumento(d)).ToList();
         Contagem.Text = _triagem
-            ? (lista.Count == 0 ? "Nada para triar. 👍" : $"{lista.Count} documento(s) aguardando identificação")
+            ? (lista.Count == 0 ? "Nada para triar." : $"{lista.Count} documento(s) aguardando identificação")
             : $"{lista.Count} documento(s){(lista.Count == 200 ? " — mostrando os 200 mais recentes; refine a pesquisa" : "")}";
     }
 

@@ -142,7 +142,7 @@
       <Border Grid.Row="2" Style="{StaticResource Cartao}">
         <StackPanel>
           <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Empresas com pendências" Style="{StaticResource Secao}" Margin="0" /></Border>
-          <TextBlock x:Name="VazioPendencias" Text="Nenhuma empresa com pendência. 👍" Style="{StaticResource Suave}" FontStyle="Italic" />
+          <TextBlock x:Name="VazioPendencias" Text="Nenhuma empresa com pendência." Style="{StaticResource Suave}" FontStyle="Italic" />
           <DataGrid x:Name="GradePendencias" MaxHeight="300" MouseDoubleClick="Empresa_DoubleClick">
             <DataGrid.Columns>
               <DataGridTextColumn Header="EMPRESA" Binding="{Binding RazaoSocial}" Width="*" />
