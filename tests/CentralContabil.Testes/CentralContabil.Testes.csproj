@@ -16,4 +16,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="RespostasReais\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

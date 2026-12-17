@@ -310,6 +310,52 @@ public class AcessoEFluxosTestes(BancoDeTeste b) : IClassFixture<BancoDeTeste>
         finally { b.Calculadora.Resposta = new(200, CalculadoraDeTeste.RespostaCalculada, "1.0.2", "db-teste-1"); }
     }
 
+    private static string Real(string arquivo) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "RespostasReais", arquivo));
+
+    /// <summary>
+    /// Respostas REAIS gravadas da calculadora 1.0.2 (ver RespostasReais/LEIA-ME.md): os valores vêm como
+    /// texto ("14.51"), os cabeçalhos de versão só vêm no 200 e os erros ficam em errors[] (422) ou objetos[].erros.
+    /// </summary>
+    [FatoComBanco] public async Task F06_LeRespostasReaisDaCalculadora()
+    {
+        var mercadinho = await MercadinhoDaAnaAsync();
+        try
+        {
+            // 200: calcula
+            b.Calculadora.Resposta = new(200, Real("calcula.json"), "1.0.2", "V0074");
+            var ok = await b.Simulacoes.SimularAsync(b.Ana, mercadinho, Operacao());
+            Assert.Equal("calculada", ok.Resumo.Situacao);
+            Assert.Equal(14.51m, ok.Resumo.TotalCbs);
+            Assert.Equal(0.16m, ok.Resumo.TotalIbs);
+            Assert.Equal("1.0.2", ok.Resumo.VersaoCalculadora);
+            Assert.Equal("V0074", ok.Resumo.VersaoBancoCalculadora);
+            Assert.Empty(ok.Erros);
+
+            // 200 com itens inconsistentes: o erro do item é lido de objetos[].erros
+            b.Calculadora.Resposta = new(200, Real("erros-por-item.json"), "1.0.2", "V0074");
+            var parcial = await b.Simulacoes.SimularAsync(b.Ana, mercadinho, Operacao());
+            Assert.Equal("calculada", parcial.Resumo.Situacao);
+            Assert.Equal(11.61m, parcial.Resumo.TotalCbs);
+            Assert.Equal("VSN-041", Assert.Single(parcial.Erros).Codigo);
+
+            // 422: recusa, sem cabeçalhos de versão; o erro vem de errors[]
+            b.Calculadora.Resposta = new(422, Real("recusa-422.json"), null, null);
+            var recusa = await b.Simulacoes.SimularAsync(b.Ana, mercadinho, Operacao());
+            Assert.Equal("recusada", recusa.Resumo.Situacao);
+            Assert.Null(recusa.Resumo.TotalCbs);
+            Assert.Equal("VSN-039", Assert.Single(recusa.Erros).Codigo);
+
+            // Formato real de /erros e /versao
+            using var erro = System.Text.Json.JsonDocument.Parse(Real("erro-VSN-039.json"));
+            Assert.Equal("VSN-039", erro.RootElement.GetProperty("codigo").GetString());
+            Assert.False(string.IsNullOrEmpty(erro.RootElement.GetProperty("descricao").GetString()));
+            using var versao = System.Text.Json.JsonDocument.Parse(Real("versao.json"));
+            Assert.Equal("1.0.2", versao.RootElement.GetProperty("versaoApp").GetString());
+            Assert.Equal("V0074", versao.RootElement.GetProperty("versaoDb").GetString());
+        }
+        finally { b.Calculadora.Resposta = new(200, CalculadoraDeTeste.RespostaCalculada, "1.0.2", "db-teste-1"); }
+    }
+
     [FatoComBanco] public async Task F99_PerderACarteiraTiraOAcessoAsSimulacoes()
     {
         // Devolve a carteira da Ana ao estado do início (o Z01 confere que ela fica sem nenhuma empresa).

@@ -1,0 +1,1 @@
+{"codigo":"VSN-039","titulo":"Alíquotas efetivas do contribuinte (aliquotasEfetivas) ausentes","descricao":"No cálculo não assistido, a linha de alíquotas efetivas do contribuinte no período (aliquotasEfetivas) é obrigatória, exceto quando o regime não calcula tributos (SOMENTE_RECEITA). A falha rejeita a operação inteira."}
