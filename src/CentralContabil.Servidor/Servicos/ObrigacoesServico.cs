@@ -128,7 +128,7 @@ public sealed class ObrigacoesServico(Bd bd, Relogio relogio)
                     INSERT INTO obrigacoes (empresa_id, regra_id, competencia, vencimento, responsavel_id)
                     VALUES (@e, @r, @comp, @venc::date, @resp) ON CONFLICT DO NOTHING RETURNING id
                     """, new Dictionary<string, object?> { ["e"] = e.Id, ["r"] = r.Id, ["comp"] = competencia, ["venc"] = venc,
-                        ["resp"] = temResp ? resp.UsuarioId : DBNull.Value }, tx);
+                        ["resp"] = temResp ? resp.UsuarioId : (object)DBNull.Value }, tx);
                 if (novoId is null) { existentes++; continue; }
                 criadas++;
                 await Registro.GravarAsync(c, u, new("obrigacao.gerada", "obrigacao",

@@ -58,7 +58,7 @@ if (comando is not null)
     catch (Exception e)
     {
         Console.Error.WriteLine($"✖ {e.Message}");
-        if (e is NpgsqlException or PostgresException && e.Message.Contains("password", StringComparison.OrdinalIgnoreCase))
+        if (e is NpgsqlException && e.Message.Contains("password", StringComparison.OrdinalIgnoreCase))
             Console.Error.WriteLine("  Confira a senha do usuário postgres no DATABASE_URL do .env.");
         return 1;
     }
