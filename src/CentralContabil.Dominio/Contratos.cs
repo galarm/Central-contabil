@@ -72,3 +72,14 @@ public sealed record Painel(int Atrasadas, int Semana, int Triagem, int Problema
     List<ObrigacaoDto> ListaAtrasadas, List<ObrigacaoDto> ListaSemana, List<DocumentoResumo> Recentes,
     List<DocumentoResumo> TriagemEProblemas, List<EmpresaPendencia> ComPendencia, List<ResumoResponsavel> PorResponsavel,
     List<AtividadeDto> Atividades);
+
+// ---------------------------------------------------------------- simulação CBS/IBS (Simples Nacional)
+// A Central só SIMULA: chama a calculadora oficial da Receita (rodando à parte) e guarda o histórico.
+// Os dados da operação vão como JSON no formato documentado no Swagger da calculadora; a Central não inventa campos.
+public sealed record EstadoCalculadora(bool Configurada, bool Ligada, string Mensagem, string? VersaoApp, string? VersaoBanco);
+public sealed record PedidoSimulacao(System.Text.Json.JsonElement Operacao);
+public sealed record DescricaoErroCalculadora(string Codigo, string Titulo, string Descricao);
+public sealed record SimulacaoResumo(Guid Id, Guid EmpresaId, DateTime CriadoEm, string UsuarioNome, string DataFatoGerador,
+    string TpDoc, string Situacao, decimal? TotalCbs, decimal? TotalIbs, string? VersaoCalculadora, string? VersaoBancoCalculadora);
+public sealed record SimulacaoDetalhe(SimulacaoResumo Resumo, string EmpresaNome, string DadosEnviados, string Resultado,
+    int HttpStatus, List<DescricaoErroCalculadora> Erros);

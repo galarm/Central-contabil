@@ -15,7 +15,7 @@ public partial class AtividadesPagina : UserControl, IPagina
         Entidade.ItemsSource = new List<Opcao>
         {
             new("", "Todas"), new("empresa", "Empresas"), new("documento", "Documentos"), new("obrigacao", "Obrigações"),
-            new("regra_obrigacao", "Catálogo"), new("usuario", "Usuários"), new("sessao", "Logins"),
+            new("regra_obrigacao", "Catálogo"), new("usuario", "Usuários"), new("sessao", "Logins"), new("simulacao", "Simulações CBS/IBS"),
         };
         Entidade.SelectedIndex = 0;
     }

@@ -1,0 +1,248 @@
+<UserControl x:Class="CentralContabil.App.Paginas.SimulacaoPagina"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="SIMULAÇÃO" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
+    <TextBlock Text="Simulação de CBS/IBS — Simples Nacional" Style="{StaticResource Titulo}" />
+    <TextBlock Style="{StaticResource Subtitulo}"
+               Text="Calcula a CBS e o IBS de uma operação usando a calculadora oficial da Receita Federal. Cada simulação fica salva no histórico da empresa." />
+
+    <!-- Aviso permanente: é só simulação -->
+    <Border Style="{StaticResource MensagemAtencao}">
+      <TextBlock TextWrapping="Wrap">
+        <Run Text="Isto é uma SIMULAÇÃO." FontWeight="SemiBold" />
+        <Run Text="A Central não lança, não apura e não transmite nada à Receita, ao PGDAS ou a qualquer sistema. Confira sempre os valores antes de usar." />
+      </TextBlock>
+    </Border>
+
+    <!-- Situação da calculadora -->
+    <Border x:Name="AvisoCalculadora" Style="{StaticResource MensagemErro}" Visibility="Collapsed">
+      <TextBlock x:Name="AvisoCalculadoraTexto" TextWrapping="Wrap" />
+    </Border>
+    <TextBlock x:Name="EstadoCalculadora" Style="{StaticResource Suave}" Margin="0,-12,0,20" />
+
+    <!-- ============================================================ operação -->
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Operação" Style="{StaticResource Secao}" Margin="0" /></Border>
+        <WrapPanel>
+          <StackPanel Margin="0,0,12,0" Width="380">
+            <TextBlock Text="Empresa (Simples Nacional, da sua carteira) *" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="Empresa" DisplayMemberPath="Value" SelectedValuePath="Key" SelectionChanged="Empresa_SelectionChanged" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="170">
+            <TextBlock Text="Data do fato gerador *" Style="{StaticResource Rotulo}" />
+            <DatePicker x:Name="DataFato" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="230">
+            <TextBlock Text="Tipo de documento *" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="TpDoc" SelectionChanged="TpDoc_SelectionChanged" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="230">
+            <TextBlock Text="Compra governamental (tpEnteGov)" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="EnteGov" />
+          </StackPanel>
+        </WrapPanel>
+
+        <!-- Documentos com CRT -->
+        <WrapPanel x:Name="CamposCrt" Margin="0,6,0,0">
+          <StackPanel Margin="0,0,12,0" Width="300">
+            <TextBlock Text="Regime do emitente (CRT) *" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="Crt" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="380">
+            <TextBlock Text="Regime do IBS/CBS (tpRegimeIBSCBS)" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="RegimeIbsCbs" />
+          </StackPanel>
+        </WrapPanel>
+
+        <!-- NFS-e -->
+        <WrapPanel x:Name="CamposNfse" Margin="0,6,0,0" Visibility="Collapsed">
+          <StackPanel Margin="0,0,12,0" Width="260">
+            <TextBlock Text="Situação no Simples (opSimpNac) *" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="OpSimpNac" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="330">
+            <TextBlock Text="IBS e CBS (regApIBSCBSSN)" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="RegApIbsCbs" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="330">
+            <TextBlock Text="Federais e ISS (regApTribSN)" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="RegApTrib" />
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- ============================================================ alíquotas -->
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Alíquotas efetivas da empresa no período" Style="{StaticResource Secao}" Margin="0" /></Border>
+        <TextBlock Style="{StaticResource Suave}" Margin="0,0,0,12"
+                   Text="Em pontos percentuais (ex.: 1,1612). Preencha os anexos que a empresa usa. Nos anexos III a V, o par &quot;sem redistribuição do ISS&quot; é usado quando o ISS não entra no Simples; em branco, vale o par com redistribuição." />
+        <WrapPanel Margin="0,0,0,10">
+          <CheckBox x:Name="FatorR" Content="Fator r igual ou acima de 28% (atividade 09)" Margin="0,0,28,6" />
+          <CheckBox x:Name="Sublimite" Content="Impedida pelo sublimite (IBS e ISS fora do Simples)" Margin="0,0,0,6" />
+        </WrapPanel>
+        <DataGrid x:Name="GradeAliquotas" IsReadOnly="False" CanUserSortColumns="False" CanUserReorderColumns="False"
+                  SelectionUnit="Cell" RowHeight="38" AutomationProperties.Name="Alíquotas efetivas por anexo">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="ANEXO" Binding="{Binding Nome}" IsReadOnly="True" Width="90" />
+            <DataGridTextColumn Header="CBS (%)" Binding="{Binding Cbs, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="*" />
+            <DataGridTextColumn Header="IBS (%)" Binding="{Binding Ibs, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="*" />
+            <DataGridTextColumn Header="CBS SEM REDISTR. ISS" Binding="{Binding CbsSem, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="*" />
+            <DataGridTextColumn Header="IBS SEM REDISTR. ISS" Binding="{Binding IbsSem, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </StackPanel>
+    </Border>
+
+    <!-- ============================================================ itens -->
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <Border Style="{StaticResource CabecalhoCartao}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Content="Adicionar item" Style="{StaticResource BotaoPequeno}" Click="AdicionarItem_Click" />
+              <Button Content="Remover item" Style="{StaticResource BotaoPequeno}" Click="RemoverItem_Click" Margin="0" />
+            </StackPanel>
+            <TextBlock Text="Itens" Style="{StaticResource Secao}" Margin="0" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+        <TextBlock x:Name="DicaItens" Style="{StaticResource Suave}" Margin="0,0,0,10" />
+        <DataGrid x:Name="GradeItens" IsReadOnly="False" CanUserSortColumns="False" CanUserReorderColumns="False"
+                  SelectionUnit="FullRow" RowHeight="38" AutomationProperties.Name="Itens da operação">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Nº" Binding="{Binding Numero}" IsReadOnly="True" Width="44" />
+            <DataGridTextColumn Header="ATIVIDADE (cAtivSN)" Binding="{Binding Atividade, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="150" />
+            <DataGridTextColumn Header="cClassTrib" Binding="{Binding ClassTrib, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="105" />
+            <DataGridTextColumn Header="NCM" Binding="{Binding Ncm, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="100" />
+            <DataGridTextColumn Header="NBS" Binding="{Binding Nbs, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="105" />
+            <DataGridTextColumn Header="BASE DE CÁLCULO (R$)" Binding="{Binding Base, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="*" />
+            <DataGridTextColumn x:Name="ColunaIs" Header="IMPOSTO SELETIVO (R$)" Binding="{Binding Is, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="*" />
+            <DataGridTextColumn x:Name="ColunaTribIss" Header="tribISSQN" Binding="{Binding TribIss, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="90" Visibility="Collapsed" />
+            <DataGridTextColumn x:Name="ColunaRetIss" Header="tpRetISSQN" Binding="{Binding RetIss, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="95" Visibility="Collapsed" />
+            <DataGridTextColumn x:Name="ColunaTpBm" Header="tpBM" Binding="{Binding TpBm, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="70" Visibility="Collapsed" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </StackPanel>
+    </Border>
+
+    <StackPanel Orientation="Horizontal" Margin="0,0,0,28">
+      <Button x:Name="BotaoCalcular" Click="Calcular_Click" Padding="18,9">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource Icone}" Text="&#xE8EF;" FontSize="13" Margin="0,0,8,0" />
+          <TextBlock Text="Calcular simulação" />
+        </StackPanel>
+      </Button>
+      <Button Content="Limpar" Style="{StaticResource BotaoSecundario}" Click="Limpar_Click" />
+    </StackPanel>
+
+    <!-- ============================================================ resultado -->
+    <Border x:Name="CartaoResultado" Style="{StaticResource Cartao}" Visibility="Collapsed">
+      <StackPanel>
+        <Border Style="{StaticResource CabecalhoCartao}">
+          <DockPanel>
+            <TextBlock x:Name="ResultadoSituacao" DockPanel.Dock="Right" FontWeight="Medium" VerticalAlignment="Center" />
+            <TextBlock x:Name="ResultadoTitulo" Text="Resultado da simulação" Style="{StaticResource Secao}" Margin="0" />
+          </DockPanel>
+        </Border>
+        <TextBlock x:Name="ResultadoRegime" Style="{StaticResource Suave}" Margin="0,0,0,14" />
+
+        <WrapPanel x:Name="Totais" Margin="0,0,0,16">
+          <StackPanel Margin="0,0,40,0">
+            <TextBlock x:Name="TotalCbs" FontSize="24" />
+            <TextBlock Text="CBS total" Style="{StaticResource Suave}" />
+          </StackPanel>
+          <StackPanel Margin="0,0,40,0">
+            <TextBlock x:Name="TotalIbs" FontSize="24" />
+            <TextBlock Text="IBS total" Style="{StaticResource Suave}" />
+          </StackPanel>
+          <StackPanel Margin="0,0,40,0">
+            <TextBlock x:Name="TotalTributos" FontSize="24" />
+            <TextBlock Text="Total de tributos" Style="{StaticResource Suave}" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock x:Name="TotalReceita" FontSize="24" />
+            <TextBlock Text="Receita bruta" Style="{StaticResource Suave}" />
+          </StackPanel>
+        </WrapPanel>
+
+        <DataGrid x:Name="GradeResultado" AutomationProperties.Name="Resultado por item" Margin="0,0,0,14">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Nº" Binding="{Binding Numero}" Width="44" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Estado}" Width="170" ElementStyle="{StaticResource TextoSituacao}" />
+            <DataGridTextColumn Header="ANEXO" Binding="{Binding Anexo}" Width="75" />
+            <DataGridTextColumn Header="CBS (R$)" Binding="{Binding Cbs}" Width="100" />
+            <DataGridTextColumn Header="IBS (R$)" Binding="{Binding Ibs}" Width="100" />
+            <DataGridTextColumn Header="TOTAL (R$)" Binding="{Binding Total}" Width="105" />
+            <DataGridTextColumn Header="OBSERVAÇÃO" Binding="{Binding Observacao}" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel x:Name="BlocoErros" Margin="0,0,0,14">
+          <TextBlock Text="ERROS E O QUE SIGNIFICAM" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
+          <ItemsControl x:Name="ListaErros" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="0,0,0,12">
+                  <TextBlock TextWrapping="Wrap">
+                    <Run Text="{Binding Onde, Mode=OneWay}" Foreground="{StaticResource TextoSecundario}" />
+                    <Run Text="{Binding Codigo, Mode=OneWay}" Foreground="{StaticResource Erro}" FontWeight="Medium" />
+                    <Run Text="—" Foreground="{StaticResource TextoSecundario}" />
+                    <Run Text="{Binding Titulo, Mode=OneWay}" FontWeight="Medium" />
+                  </TextBlock>
+                  <TextBlock Text="{Binding Detalhe}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                  <TextBlock Text="{Binding Descricao}" Style="{StaticResource Suave}" Margin="0,2,0,0" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel x:Name="BlocoAvisos" Margin="0,0,0,14">
+          <TextBlock Text="AVISOS DA CALCULADORA" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
+          <ItemsControl x:Name="ListaAvisos" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{StaticResource Atencao}" Margin="0,0,0,6" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <Expander Header="Dados enviados e resposta completa da calculadora" Margin="0,0,0,10">
+          <StackPanel Margin="0,8,0,0">
+            <TextBlock Text="Enviado" Style="{StaticResource Rotulo}" />
+            <TextBox x:Name="JsonEnviado" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" MaxHeight="240"
+                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Dados enviados" />
+            <TextBlock Text="Resposta" Style="{StaticResource Rotulo}" />
+            <TextBox x:Name="JsonResposta" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" MaxHeight="320"
+                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Resposta da calculadora" />
+          </StackPanel>
+        </Expander>
+        <TextBlock x:Name="ResultadoRodape" Style="{StaticResource Suave}" />
+      </StackPanel>
+    </Border>
+
+    <!-- ============================================================ histórico -->
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Histórico de simulações desta empresa" Style="{StaticResource Secao}" Margin="0" /></Border>
+        <TextBlock x:Name="HistoricoVazio" Style="{StaticResource Suave}" Text="Escolha uma empresa para ver as simulações já feitas." />
+        <DataGrid x:Name="GradeHistorico" MaxHeight="320" MouseDoubleClick="Historico_DoubleClick" KeyDown="Historico_KeyDown"
+                  AutomationProperties.Name="Histórico de simulações">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="QUANDO" Binding="{Binding Quando}" Width="150" />
+            <DataGridTextColumn Header="QUEM" Binding="{Binding Quem}" Width="*" />
+            <DataGridTextColumn Header="FATO GERADOR" Binding="{Binding Data}" Width="120" />
+            <DataGridTextColumn Header="DOC." Binding="{Binding Documento}" Width="90" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="110" ElementStyle="{StaticResource TextoSituacao}" />
+            <DataGridTextColumn Header="CBS (R$)" Binding="{Binding Cbs}" Width="100" />
+            <DataGridTextColumn Header="IBS (R$)" Binding="{Binding Ibs}" Width="100" />
+            <DataGridTextColumn Header="CALCULADORA" Binding="{Binding Versao}" Width="120" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Style="{StaticResource Suave}" Margin="0,8,0,0" Text="Dê dois cliques (ou Enter) numa simulação para ver o resultado dela." />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

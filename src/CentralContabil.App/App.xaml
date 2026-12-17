@@ -222,6 +222,13 @@
       </Setter>
     </Style>
 
+    <!-- Campo dentro de uma célula de tabela editável (mais baixo, sem borda grossa) -->
+    <Style x:Key="CampoCelula" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="Margin" Value="-4,0" />
+    </Style>
+
     <!-- Caixa de seleção -->
     <Style x:Key="AlternarCombo" TargetType="ToggleButton">
       <Setter Property="Focusable" Value="False" />

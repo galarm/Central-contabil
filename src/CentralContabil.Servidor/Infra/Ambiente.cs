@@ -18,6 +18,8 @@ public sealed class Ambiente
     public string FusoHorario { get; init; } = "America/Sao_Paulo";
     public int Porta { get; init; } = 5443;
     public bool Producao { get; init; }
+    /// <summary>Endereço da calculadora de CBS/IBS da Receita (ex.: http://127.0.0.1:8082/api). Vazio = não configurada.</summary>
+    public string? CalculadoraUrl { get; init; }
     public IReadOnlyDictionary<string, string> Valores { get; init; } = new Dictionary<string, string>();
 
     /// <summary>Lê um .env simples: CHAVE=valor por linha; # inicia comentário.</summary>
@@ -89,6 +91,10 @@ public sealed class Ambiente
         if (antivirus == "teste-eicar" && producao)
             throw new InvalidOperationException("ANTIVIRUS=teste-eicar é só para testes e não pode ser usado em produção. Use ANTIVIRUS=defender.");
 
+        var calculadoraUrl = Obter("CALCULADORA_URL");
+        if (calculadoraUrl != "" && (!Uri.TryCreate(calculadoraUrl, UriKind.Absolute, out var uc) || uc.Scheme is not ("http" or "https")))
+            throw new InvalidOperationException("CALCULADORA_URL deve ser um endereço http(s), por exemplo http://127.0.0.1:8082/api");
+
         return new Ambiente
         {
             ConexaoBanco = ConverterUrl(url),
@@ -101,6 +107,7 @@ public sealed class Ambiente
             FusoHorario = Obter("FUSO_HORARIO", "America/Sao_Paulo"),
             Porta = int.TryParse(Obter("SERVIDOR_PORTA", "5443"), out var p) ? p : 5443,
             Producao = producao,
+            CalculadoraUrl = calculadoraUrl == "" ? null : calculadoraUrl,
             Valores = v,
         };
     }

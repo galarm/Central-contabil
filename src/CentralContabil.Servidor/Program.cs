@@ -90,6 +90,8 @@ builder.Services.AddSingleton<DocumentosServico>();
 builder.Services.AddSingleton<ObrigacoesServico>();
 builder.Services.AddSingleton<AtividadesServico>();
 builder.Services.AddSingleton<PainelServico>();
+builder.Services.AddSingleton<ICalculadoraSimples>(new CalculadoraHttp(amb.CalculadoraUrl));
+builder.Services.AddSingleton<SimulacoesServico>();
 
 var app = builder.Build();
 var log = app.Logger;
@@ -105,6 +107,7 @@ app.Use(async (ctx, next) =>
             ErroValidacao => (400, e.Message),
             ErroAcesso => (403, e.Message),
             NaoEncontrado => (404, e.Message),
+            CalculadoraIndisponivel => (503, e.Message),
             BadHttpRequestException => (400, "Pedido inválido."),
             _ => (500, "Ocorreu um erro inesperado no servidor. Tente novamente ou avise o administrador."),
         };
@@ -210,9 +213,17 @@ api.MapPost("/obrigacoes/{id:guid}/concluir", async (Guid id, HttpContext h, Obr
 api.MapPost("/obrigacoes/{id:guid}/reabrir", async (Guid id, HttpContext h, ObrigacoesServico s) => { await s.ReabrirAsync(U(h), id); return Results.NoContent(); });
 api.MapPut("/obrigacoes/{id:guid}/responsavel", async (Guid id, PedidoResponsavel p, HttpContext h, ObrigacoesServico s) => { await s.MudarResponsavelAsync(U(h), id, p.ResponsavelId); return Results.NoContent(); });
 
+// ---------------- simulação CBS/IBS (calculadora da Receita; o aplicativo nunca fala com ela direto)
+api.MapGet("/simulacoes/calculadora", (SimulacoesServico s) => s.EstadoAsync());
+api.MapGet("/simulacoes/empresas", (HttpContext h, SimulacoesServico s) => s.EmpresasAsync(U(h)));
+api.MapGet("/simulacoes/{id:guid}", (Guid id, HttpContext h, SimulacoesServico s) => s.ObterAsync(U(h), id));
+api.MapGet("/empresas/{id:guid}/simulacoes", (Guid id, HttpContext h, SimulacoesServico s) => s.ListarAsync(U(h), id));
+api.MapPost("/empresas/{id:guid}/simulacoes", (Guid id, PedidoSimulacao p, HttpContext h, SimulacoesServico s) => s.SimularAsync(U(h), id, p.Operacao));
+
 Console.WriteLine("================================================================");
 Console.WriteLine($" Central Contábil — servidor no ar na porta {amb.Porta} (HTTPS)");
 Console.WriteLine($" Antivírus: {(amb.Antivirus == "teste-eicar" ? "SIMULADOR DE TESTE" : "Microsoft Defender")}");
+Console.WriteLine($" Calculadora CBS/IBS: {amb.CalculadoraUrl ?? "não configurada (CALCULADORA_URL no .env)"}");
 Console.WriteLine($" Impressão do certificado: {Certificado.Impressao(certificado)}");
 Console.WriteLine(" Deixe esta janela aberta. Para desligar: feche a janela ou Ctrl+C.");
 Console.WriteLine("================================================================");

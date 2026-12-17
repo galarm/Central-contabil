@@ -183,6 +183,145 @@ public class AcessoEFluxosTestes(BancoDeTeste b) : IClassFixture<BancoDeTeste>
         await b.Usuarios.AlterarAsync(b.Admin, b.Bruno.Id, new PedidoAlterarUsuario("colaborador", true));
     }
 
+    // ------------------------------------------------------------ simulação CBS/IBS
+    private static System.Text.Json.JsonElement Operacao(string data = "2027-03-15") => System.Text.Json.JsonDocument.Parse($$$"""
+        {"versao":"3.0.0","data":"{{{data}}}","tpDoc":"55","CRT":"1",
+         "aliquotasEfetivas":{"fatorR":false,"impedimentoSublimite":false,"anexoI":{"pCBSSN":"1.1612","pIBSSN":"0.0129"}},
+         "itens":[{"numero":1,"cAtivSN":"01","cClassTrib":"000001","baseCalculo":"1000.00","valorImpostoSeletivo":"0.00"}]}
+        """).RootElement;
+
+    private static Guid _mercadinho;
+
+    private async Task<Guid> MercadinhoDaAnaAsync()
+    {
+        if (_mercadinho != Guid.Empty) return _mercadinho;
+        _mercadinho = await b.Empresas.CriarAsync(b.Admin, new PedidoNovaEmpresa(
+            new EmpresaDados("Mercadinho da Ana ME (FICTÍCIA)", null, "45.723.174/0001-10", null, "ativa", null), "simples_nacional", "2020-01-01"));
+        await b.Empresas.AtribuirAsync(b.Admin, new PedidoAtribuir([_mercadinho], b.Ana.Id, "carteira", "fiscal"));
+        return _mercadinho;
+    }
+
+    [FatoComBanco] public async Task F01_SimulacaoRespeitaACarteira()
+    {
+        var mercadinho = await MercadinhoDaAnaAsync();
+        b.Calculadora.Ligada = true;
+        b.Calculadora.Resposta = new(200, CalculadoraDeTeste.RespostaCalculada, "1.0.2", "db-teste-1");
+
+        // Só aparecem empresas do Simples que estão na carteira de quem pergunta.
+        Assert.Contains(await b.Simulacoes.EmpresasAsync(b.Ana), e => e.Id == mercadinho);
+        Assert.DoesNotContain(await b.Simulacoes.EmpresasAsync(b.Bruno), e => e.Id == mercadinho);
+
+        var s = await b.Simulacoes.SimularAsync(b.Ana, mercadinho, Operacao());
+        Assert.Equal("calculada", s.Resumo.Situacao);
+
+        // O Bruno não simula, não lista e não abre simulação de empresa fora da carteira dele.
+        var antes = b.Calculadora.Chamadas;
+        await Assert.ThrowsAsync<ErroAcesso>(() => b.Simulacoes.SimularAsync(b.Bruno, mercadinho, Operacao()));
+        Assert.Equal(antes, b.Calculadora.Chamadas); // nem chegou na calculadora
+        await Assert.ThrowsAsync<ErroAcesso>(() => b.Simulacoes.ListarAsync(b.Bruno, mercadinho));
+        await Assert.ThrowsAsync<NaoEncontrado>(() => b.Simulacoes.ObterAsync(b.Bruno, s.Resumo.Id));
+        Assert.Equal(s.Resumo.Id, (await b.Simulacoes.ObterAsync(b.Admin, s.Resumo.Id)).Resumo.Id);
+    }
+
+    [FatoComBanco] public async Task F02_SoSimulaEmpresaNoSimplesNaData()
+    {
+        // A empresa do Bruno é Lucro Presumido: a simulação é recusada pela Central, sem chamar a calculadora.
+        var antes = b.Calculadora.Chamadas;
+        var e = await Assert.ThrowsAsync<ErroValidacao>(() => b.Simulacoes.SimularAsync(b.Admin, b.EmpresaBruno, Operacao()));
+        Assert.Contains("Simples Nacional", e.Message);
+        Assert.Equal(antes, b.Calculadora.Chamadas);
+        await Assert.ThrowsAsync<ErroValidacao>(() => b.Simulacoes.SimularAsync(b.Admin, b.EmpresaBruno, Operacao("15/03/2027")));
+    }
+
+    [FatoComBanco] public async Task F03_CalculadoraDesligadaAvisaSemTravarONemSalvar()
+    {
+        var mercadinho = await MercadinhoDaAnaAsync();
+        var antes = (await b.Simulacoes.ListarAsync(b.Ana, mercadinho)).Count;
+        b.Calculadora.Ligada = false;
+        try
+        {
+            var e = await Assert.ThrowsAsync<CalculadoraIndisponivel>(() => b.Simulacoes.SimularAsync(b.Ana, mercadinho, Operacao()));
+            Assert.Contains("iniciar-calculadora.bat", e.Message);
+            var estado = await b.Simulacoes.EstadoAsync();
+            Assert.True(estado.Configurada);
+            Assert.False(estado.Ligada);
+            Assert.Equal(antes, (await b.Simulacoes.ListarAsync(b.Ana, mercadinho)).Count); // nada salvo
+            Assert.NotEmpty(await b.Empresas.ListarAsync(b.Ana, null, null, null, null));     // o resto continua funcionando
+        }
+        finally { b.Calculadora.Ligada = true; }
+
+        // Cliente HTTP de verdade apontando para uma porta fechada: aviso claro, sem travar.
+        var real = new CalculadoraHttp("http://127.0.0.1:1/api");
+        var inicio = DateTime.UtcNow;
+        await Assert.ThrowsAsync<CalculadoraIndisponivel>(() => real.CalcularAsync("{}"));
+        Assert.True(DateTime.UtcNow - inicio < TimeSpan.FromSeconds(10));
+        var semUrl = new CalculadoraHttp(null);
+        Assert.False(semUrl.Configurada);
+        Assert.False((await new SimulacoesServico(b.Bd, semUrl, new Relogio("America/Cuiaba")).EstadoAsync()).Configurada);
+    }
+
+    [FatoComBanco] public async Task F04_HistoricoGuardaQuemQuandoDadosResultadoEVersao()
+    {
+        var mercadinho = await MercadinhoDaAnaAsync();
+        b.Calculadora.Resposta = new(200, CalculadoraDeTeste.RespostaCalculada, "1.0.2", "db-teste-1");
+        var feita = await b.Simulacoes.SimularAsync(b.Ana, mercadinho, Operacao());
+
+        var item = (await b.Simulacoes.ListarAsync(b.Ana, mercadinho)).First(x => x.Id == feita.Resumo.Id);
+        Assert.Equal("Ana", item.UsuarioNome);
+        Assert.True(DateTime.UtcNow - item.CriadoEm.ToUniversalTime() < TimeSpan.FromMinutes(5));
+        Assert.Equal("2027-03-15", item.DataFatoGerador);
+        Assert.Equal(11.61m, item.TotalCbs);
+        Assert.Equal(0.13m, item.TotalIbs);
+        Assert.Equal("1.0.2", item.VersaoCalculadora);
+        Assert.Equal("db-teste-1", item.VersaoBancoCalculadora);
+
+        var d = await b.Simulacoes.ObterAsync(b.Ana, feita.Resumo.Id);
+        Assert.Contains("\"cClassTrib\":\"000001\"", d.DadosEnviados.Replace(" ", ""));
+        Assert.Contains(feita.Resumo.Id.ToString("N"), d.DadosEnviados);   // id da operação = id da simulação
+        Assert.Contains("VSN-010", d.Resultado);
+        var erro = Assert.Single(d.Erros);
+        Assert.Equal("VSN-010", erro.Codigo);
+        Assert.Equal("Descrição oficial de VSN-010", erro.Descricao);
+
+        // Registro de atividades e linha do tempo da empresa.
+        var tl = await b.Empresas.LinhaDoTempoAsync(b.Ana, mercadinho);
+        Assert.Contains(tl, a => a.Acao == "simulacao.cbs_ibs" && a.Descricao.Contains("Só simulação"));
+
+        // O histórico não pode ser alterado nem apagado.
+        await using var c = await b.Bd.AbrirAsync();
+        await Assert.ThrowsAnyAsync<Npgsql.PostgresException>(() => c.ExecutarAsync("UPDATE simulacoes_cbs_ibs SET total_cbs = 0"));
+        await Assert.ThrowsAnyAsync<Npgsql.PostgresException>(() => c.ExecutarAsync("DELETE FROM simulacoes_cbs_ibs"));
+    }
+
+    [FatoComBanco] public async Task F05_RecusaDaCalculadoraTambemVaiParaOHistorico()
+    {
+        var mercadinho = await MercadinhoDaAnaAsync();
+        b.Calculadora.Resposta = new(422, CalculadoraDeTeste.RespostaRecusada, null, null);
+        try
+        {
+            var s = await b.Simulacoes.SimularAsync(b.Ana, mercadinho, Operacao());
+            Assert.Equal("recusada", s.Resumo.Situacao);
+            Assert.Equal(422, s.HttpStatus);
+            Assert.Null(s.Resumo.TotalCbs);
+            Assert.Equal("1.0.2", s.Resumo.VersaoCalculadora); // sem cabeçalho: pergunta a versão à calculadora
+            Assert.Equal("VSN-039", Assert.Single(s.Erros).Codigo);
+            Assert.Contains(await b.Simulacoes.ListarAsync(b.Ana, mercadinho), x => x.Id == s.Resumo.Id && x.Situacao == "recusada");
+        }
+        finally { b.Calculadora.Resposta = new(200, CalculadoraDeTeste.RespostaCalculada, "1.0.2", "db-teste-1"); }
+    }
+
+    [FatoComBanco] public async Task F99_PerderACarteiraTiraOAcessoAsSimulacoes()
+    {
+        // Devolve a carteira da Ana ao estado do início (o Z01 confere que ela fica sem nenhuma empresa).
+        var mercadinho = await MercadinhoDaAnaAsync();
+        var sim = (await b.Simulacoes.ListarAsync(b.Ana, mercadinho)).First();
+        var emp = await b.Empresas.ObterAsync(b.Admin, mercadinho);
+        await b.Empresas.RemoverAcessoAsync(b.Admin, emp.Acessos.First(a => a.UsuarioId == b.Ana.Id).Id);
+        await Assert.ThrowsAsync<ErroAcesso>(() => b.Simulacoes.ListarAsync(b.Ana, mercadinho));
+        await Assert.ThrowsAsync<NaoEncontrado>(() => b.Simulacoes.ObterAsync(b.Ana, sim.Id));
+        Assert.DoesNotContain(await b.Simulacoes.EmpresasAsync(b.Ana), e => e.Id == mercadinho);
+    }
+
     [FatoComBanco] public async Task Z01_PerderACarteiraTiraOAcessoNaHora()
     {
         var emp = await b.Empresas.ObterAsync(b.Admin, b.EmpresaAna);

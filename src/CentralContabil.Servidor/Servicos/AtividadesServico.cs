@@ -11,7 +11,7 @@ public sealed class AtividadesServico(Bd bd)
         new(r.Ler<long>("id"), r.Ler<DateTime>("criado_em"), r.Texto("usuario_nome"), r.Ler<string>("acao"), r.Ler<string>("entidade"),
             r.Ler<string>("descricao"), r.Texto("antes_t"), r.Texto("depois_t"));
 
-    public static readonly string[] Entidades = ["empresa", "documento", "obrigacao", "regra_obrigacao", "usuario", "sessao"];
+    public static readonly string[] Entidades = ["empresa", "documento", "obrigacao", "regra_obrigacao", "usuario", "sessao", "simulacao"];
 
     public async Task<List<AtividadeDto>> RecentesAsync(UsuarioLogado u, int limite, string? busca = null, string? entidade = null)
     {

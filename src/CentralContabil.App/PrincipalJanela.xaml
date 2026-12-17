@@ -71,6 +71,10 @@
               <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE825;" Width="30" /><TextBlock Text="Empresas" Tag="rotulo" /></DockPanel>
             </Button>
 
+            <Button x:Name="ItemSimulacaoCbs" Style="{StaticResource BotaoMenu}" CommandParameter="simulacao" Click="Menu_Click" AutomationProperties.Name="Simulação CBS/IBS">
+              <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE8EF;" Width="30" /><TextBlock Text="Simulação CBS/IBS" Tag="rotulo" /></DockPanel>
+            </Button>
+
             <StackPanel x:Name="MenuAdmin" Margin="0,26,0,0">
               <TextBlock Text="ADMINISTRAÇÃO" Style="{StaticResource Sobrelinha}" Foreground="{StaticResource Destaque}" Margin="10,0,0,8" Tag="rotulo" />
               <Border x:Name="DivisorAdmin" Height="1" Background="{StaticResource Borda}" Margin="8,0,8,10" Visibility="Collapsed" />

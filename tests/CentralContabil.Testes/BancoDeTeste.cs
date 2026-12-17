@@ -39,6 +39,8 @@ public sealed class BancoDeTeste : IAsyncLifetime
     public AtividadesServico Atividades = null!;
     public UsuariosServico Usuarios = null!;
     public PainelServico Painel = null!;
+    public SimulacoesServico Simulacoes = null!;
+    public CalculadoraDeTeste Calculadora = new();
     public IAntivirus AntivirusAtual = new TesteEicarAntivirus(assinatura: Ameaca.Falsa);
     public UsuarioLogado Admin = null!, Ana = null!, Bruno = null!;
     public Guid EmpresaAna, EmpresaBruno;
@@ -71,6 +73,7 @@ public sealed class BancoDeTeste : IAsyncLifetime
         Atividades = new AtividadesServico(Bd);
         Usuarios = new UsuariosServico(Bd);
         Painel = new PainelServico(Bd, relogio, Documentos, Obrigacoes, Empresas, Atividades);
+        Simulacoes = new SimulacoesServico(Bd, Calculadora, relogio);
 
         var hash = Senha.GerarHash("senha-de-teste-123");
         async Task<UsuarioLogado> Criar(string n, string perfil)
@@ -95,5 +98,54 @@ public sealed class BancoDeTeste : IAsyncLifetime
     {
         if (Fonte is not null) await Fonte.DisposeAsync();
         try { if (_pasta != "" && Directory.Exists(_pasta)) Directory.Delete(_pasta, true); } catch (IOException) { }
+    }
+}
+
+/// <summary>
+/// Calculadora falsa para os testes (não precisa da calculadora da Receita rodando).
+/// As respostas imitam o formato documentado no Swagger dela; os valores são fictícios.
+/// </summary>
+public sealed class CalculadoraDeTeste : ICalculadoraSimples
+{
+    public bool Ligada = true;
+    public int Chamadas;
+    public string? UltimoEnvio;
+    public RespostaCalculadora Resposta = new(200, RespostaCalculada, "1.0.2", "db-teste-1");
+
+    public const string RespostaCalculada = """
+        {"oper":{"data":"2027-03-15","tpDoc":"55","CRT":"1","regimeApuracao":"SN_PLENO"},
+         "objetos":[
+           {"nObj":1,"estadoItem":"CALCULADO","tribCalc":{"vRBSNitem":1000.00,"tpRBSN":1,"vBC":1000.00,
+              "pCBSSN":1.1612,"vCBSSN":11.61,"pIBSSN":0.0129,"vIBSSN":0.13,"totalItem":11.74}},
+           {"nObj":2,"estadoItem":"INCONSISTENCIA_ENTRADA","erros":[{"type":"x","title":"Número do item","code":"VSN-010",
+              "pointer":"#/itens/1/numero","detail":"Informe o número do item."}]}],
+         "total":{"vCBSSNtot":11.61,"vIBSSNtot":0.13,"totalTributos":11.74}}
+        """;
+
+    public const string RespostaRecusada = """
+        {"type":"about:blank","title":"Erros no processamento do cálculo do Simples Nacional","status":422,
+         "errors":[{"type":"x","title":"Alíquotas efetivas","code":"VSN-039","pointer":"#/aliquotasEfetivas","detail":"Informe as alíquotas."}]}
+        """;
+
+    public bool Configurada => true;
+
+    public Task<RespostaCalculadora> CalcularAsync(string operacaoJson)
+    {
+        if (!Ligada) throw new CalculadoraIndisponivel(CalculadoraHttp.MensagemDesligada);
+        Chamadas++;
+        UltimoEnvio = operacaoJson;
+        return Task.FromResult(Resposta);
+    }
+
+    public Task<(string Titulo, string Descricao)?> DescreverErroAsync(string codigo)
+    {
+        if (!Ligada) throw new CalculadoraIndisponivel(CalculadoraHttp.MensagemDesligada);
+        return Task.FromResult<(string, string)?>(($"Título {codigo}", $"Descrição oficial de {codigo}"));
+    }
+
+    public Task<(string? App, string? Banco)> VersaoAsync()
+    {
+        if (!Ligada) throw new CalculadoraIndisponivel(CalculadoraHttp.MensagemDesligada);
+        return Task.FromResult<(string?, string?)>(("1.0.2", "db-teste-1"));
     }
 }
