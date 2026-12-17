@@ -17,14 +17,14 @@
     </Grid>
 
     <!-- Abas: sublinhado, sem caixa -->
-    <Border BorderBrush="{StaticResource Slate}" BorderThickness="0,0,0,1" Margin="0,-6,0,24">
+    <Border BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1" Margin="0,-6,0,24">
       <StackPanel Orientation="Horizontal">
         <RadioButton x:Name="AbaTodos" Style="{StaticResource Aba}" GroupName="abas" Checked="Aba_Checked" Content="Todos" AutomationProperties.Name="Todos os documentos" />
         <RadioButton x:Name="AbaTriagem" Style="{StaticResource Aba}" GroupName="abas" Checked="Aba_Checked" AutomationProperties.Name="Triagem">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="Triagem" />
             <Border x:Name="ContadorTriagem" Style="{StaticResource Etiqueta}" Margin="8,0,0,0" Visibility="Collapsed">
-              <TextBlock x:Name="ContadorTriagemTexto" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+              <TextBlock x:Name="ContadorTriagemTexto" FontSize="11.5" FontWeight="Medium" HorizontalAlignment="Center" />
             </Border>
           </StackPanel>
         </RadioButton>
@@ -49,10 +49,10 @@
             <DataGridTextColumn Header="ARQUIVO" Binding="{Binding Nome}" Width="2*" />
             <DataGridTextColumn Header="EMPRESA" Binding="{Binding Empresa}" Width="2*" />
             <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="*" />
-            <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="70" />
-            <DataGridTextColumn Header="CANAL" Binding="{Binding Canal}" Width="90" />
+            <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="80" />
+            <DataGridTextColumn Header="CANAL" Binding="{Binding Canal}" Width="150" />
             <DataGridTextColumn Header="RECEBIDO" Binding="{Binding Recebido}" Width="1.5*" />
-            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Status}" Width="1.6*" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Status}" Width="1.6*" ElementStyle="{StaticResource TextoSituacao}" />
           </DataGrid.Columns>
         </DataGrid>
         <TextBlock x:Name="Dica" Style="{StaticResource Suave}" Margin="0,8,0,0" />

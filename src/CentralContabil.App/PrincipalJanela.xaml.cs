@@ -165,7 +165,7 @@ public partial class PrincipalJanela : Window
         var compacto = ActualWidth < LarguraMenuCompacto;
         if (_compacto == compacto) return;
         _compacto = compacto;
-        ColunaMenu.Width = new GridLength(compacto ? 68 : 236);
+        ColunaMenu.Width = new GridLength(compacto ? 68 : 252);
         Marca.Visibility = compacto ? Visibility.Collapsed : Visibility.Visible;
         MarcaCurta.Visibility = compacto ? Visibility.Visible : Visibility.Collapsed;
         Identidade.Visibility = compacto ? Visibility.Collapsed : Visibility.Visible;

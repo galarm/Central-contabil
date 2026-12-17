@@ -11,8 +11,8 @@
           <DataGrid.Columns>
             <DataGridTextColumn Header="NOME" Binding="{Binding Nome}" Width="*" />
             <DataGridTextColumn Header="E-MAIL" Binding="{Binding Email}" Width="*" />
-            <DataGridTextColumn Header="PERFIL" Binding="{Binding PerfilTexto}" Width="120" />
-            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding SituacaoTexto}" Width="90" />
+            <DataGridTextColumn Header="PERFIL" Binding="{Binding PerfilTexto}" Width="130" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding SituacaoTexto}" Width="110" />
           </DataGrid.Columns>
         </DataGrid>
         <TextBlock Text="Selecione um usuário na lista para alterar perfil, situação ou senha." Style="{StaticResource Suave}" Margin="0,16,0,2" />

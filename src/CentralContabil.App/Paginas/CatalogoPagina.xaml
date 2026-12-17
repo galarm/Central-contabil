@@ -20,7 +20,7 @@
         <DataGrid x:Name="Grade" MinHeight="200" MouseDoubleClick="Grade_DoubleClick">
           <DataGrid.Columns>
             <DataGridTextColumn Header="OBRIGAÇÃO" Binding="{Binding Nome}" Width="1.5*" />
-            <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="90" />
+            <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="105" />
             <DataGridTextColumn Header="REGIMES" Binding="{Binding Regimes}" Width="2*" />
             <DataGridTextColumn Header="VENCIMENTO" Binding="{Binding Vencimento}" Width="1.6*" />
             <DataGridTextColumn Header="VALIDADE" Binding="{Binding Validade}" Width="1.2*" />

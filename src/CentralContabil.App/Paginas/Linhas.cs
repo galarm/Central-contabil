@@ -23,6 +23,10 @@ public sealed class LinhaObrigacao(ObrigacaoDto o)
     /// <summary>Atrasada ou vencendo em até 7 dias: a linha aparece em negrito.</summary>
     public bool Atencao => o.Status == "pendente" && o.Situacao is "atrasada" or "vence_em_breve";
     public bool Atrasada => o.Status == "pendente" && o.Situacao == "atrasada";
+    /// <summary>Cor do texto da situação: erro (atrasada), atencao (vence em 7 dias), sucesso (concluída).</summary>
+    public string Nivel => o.Status == "concluida" ? "sucesso"
+        : o.Situacao == "atrasada" ? "erro"
+        : o.Situacao == "vence_em_breve" ? "atencao" : "";
     public override string ToString() => $"{Nome}, {Empresa}, vence {Vencimento}, {Situacao}";
 }
 
@@ -39,6 +43,10 @@ public sealed class LinhaDocumento(DocumentoResumo d)
                             (d.Verificacao == "limpo" ? "" : $" · {Rotulos.De(Rotulos.Verificacoes, d.Verificacao)}");
     /// <summary>Com problema, bloqueado pelo antivírus ou aguardando identificação: linha em negrito.</summary>
     public bool Atencao => d.Verificacao is "infectado" or "rejeitado" || d.Status is "com_problema" or "pendente_resolucao" or "aguardando_identificacao";
+    /// <summary>Cor do texto do status: erro (ameaça, recusado, com problema), atencao (aguardando), sucesso (limpo).</summary>
+    public string Nivel => d.Verificacao is "infectado" or "rejeitado" || d.Status is "com_problema" or "pendente_resolucao" ? "erro"
+        : d.Verificacao is "indisponivel" or "pendente" || d.Status == "aguardando_identificacao" ? "atencao"
+        : d.Verificacao == "limpo" ? "sucesso" : "";
     public override string ToString() => $"{Nome}, {Empresa}, {Status}";
 }
 

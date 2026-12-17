@@ -25,10 +25,10 @@
         <DataGrid x:Name="Grade" MouseDoubleClick="Grade_DoubleClick" MinHeight="200">
           <DataGrid.Columns>
             <DataGridTextColumn Header="RAZÃO SOCIAL" Binding="{Binding RazaoSocial}" Width="2*" />
-            <DataGridTextColumn Header="CNPJ" Binding="{Binding Cnpj}" Width="150" />
-            <DataGridTextColumn Header="REGIME ATUAL" Binding="{Binding Regime}" Width="130" />
-            <DataGridTextColumn Header="DOMÍNIO" Binding="{Binding Dominio_}" Width="75" />
-            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="90" />
+            <DataGridTextColumn Header="CNPJ" Binding="{Binding Cnpj}" Width="165" />
+            <DataGridTextColumn Header="REGIME ATUAL" Binding="{Binding Regime}" Width="150" />
+            <DataGridTextColumn Header="DOMÍNIO" Binding="{Binding Dominio_}" Width="85" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="105" />
             <DataGridTextColumn Header="RESPONSÁVEIS" Binding="{Binding Responsaveis}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>

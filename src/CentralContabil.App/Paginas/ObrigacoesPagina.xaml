@@ -27,13 +27,13 @@
         <DataGrid x:Name="Grade" MinHeight="200" MouseDoubleClick="Grade_DoubleClick" RowStyle="{StaticResource LinhaColorida}">
           
           <DataGrid.Columns>
-            <DataGridTextColumn Header="VENCIMENTO" Binding="{Binding Vencimento}" Width="95" />
+            <DataGridTextColumn Header="VENCIMENTO" Binding="{Binding Vencimento}" Width="110" />
             <DataGridTextColumn Header="OBRIGAÇÃO" Binding="{Binding Nome}" Width="1.5*" />
-            <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="90" />
+            <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="105" />
             <DataGridTextColumn Header="EMPRESA" Binding="{Binding Empresa}" Width="2*" />
-            <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="70" />
+            <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="80" />
             <DataGridTextColumn Header="RESPONSÁVEL" Binding="{Binding Responsavel}" Width="*" />
-            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="1.6*" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="1.6*" ElementStyle="{StaticResource TextoSituacao}" />
             <DataGridTemplateColumn Width="90">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>

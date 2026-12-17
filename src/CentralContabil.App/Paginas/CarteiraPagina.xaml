@@ -28,8 +28,8 @@
           <DataGrid.Columns>
             <DataGridCheckBoxColumn Binding="{Binding Marcada, UpdateSourceTrigger=PropertyChanged}" Width="40" />
             <DataGridTextColumn Header="EMPRESA" Binding="{Binding RazaoSocial}" Width="2*" IsReadOnly="True" />
-            <DataGridTextColumn Header="CNPJ" Binding="{Binding Cnpj}" Width="150" IsReadOnly="True" />
-            <DataGridTextColumn Header="REGIME" Binding="{Binding Regime}" Width="130" IsReadOnly="True" />
+            <DataGridTextColumn Header="CNPJ" Binding="{Binding Cnpj}" Width="165" IsReadOnly="True" />
+            <DataGridTextColumn Header="REGIME" Binding="{Binding Regime}" Width="150" IsReadOnly="True" />
             <DataGridTextColumn Header="RESPONSÁVEIS" Binding="{Binding Responsaveis}" Width="*" IsReadOnly="True" />
           </DataGrid.Columns>
         </DataGrid>

@@ -41,11 +41,11 @@ public partial class PainelPagina : UserControl, IPagina
 
         var p = await Sessao.Api.Get<Painel>("api/painel");
 
-        // Números: zero fica calmo (Teal); acima de zero ganha a cor do texto principal (Mint).
-        Numero(NAtrasadas, IndAtrasadas, p.Atrasadas, "obrigações atrasadas");
-        Numero(NSemana, IndSemana, p.Semana, "obrigações vencem nos próximos 7 dias");
-        Numero(NTriagem, IndTriagem, p.Triagem, "documentos aguardando triagem");
-        Numero(NProblemas, IndProblemas, p.Problemas, "documentos com problema");
+        // Números: zero fica calmo; acima de zero ganha a cor da situação.
+        Numero(NAtrasadas, IndAtrasadas, p.Atrasadas, "Erro", "obrigações atrasadas");
+        Numero(NSemana, IndSemana, p.Semana, "Atencao", "obrigações vencem nos próximos 7 dias");
+        Numero(NTriagem, IndTriagem, p.Triagem, "Mint", "documentos aguardando triagem");
+        Numero(NProblemas, IndProblemas, p.Problemas, "Erro", "documentos com problema");
         Resumo.Text = Frase(p);
 
         AvisoSemResponsavel.Visibility = p.EmpresasSemResponsavel > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -93,10 +93,11 @@ public partial class PainelPagina : UserControl, IPagina
 
     private static string Juntar(List<string> l) => l.Count == 1 ? l[0] : string.Join(", ", l.Take(l.Count - 1)) + " e " + l[^1];
 
-    private void Numero(TextBlock numero, Button indicador, int valor, string descricao)
+    /// <summary>Zero fica em texto secundário; acima de zero, na cor da situação (erro, atenção ou contador).</summary>
+    private void Numero(TextBlock numero, Button indicador, int valor, string cor, string descricao)
     {
         numero.Text = valor.ToString();
-        numero.Foreground = (System.Windows.Media.Brush)FindResource(valor > 0 ? "Mint" : "Teal");
+        numero.Foreground = (System.Windows.Media.Brush)FindResource(valor > 0 ? cor : "TextoSecundario");
         AutomationProperties.SetName(indicador, $"{valor} {descricao}");
     }
 

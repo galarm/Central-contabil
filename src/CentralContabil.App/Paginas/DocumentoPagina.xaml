@@ -15,10 +15,10 @@
       </StackPanel>
     </Grid>
 
-    <Border x:Name="AvisoSeguranca" Style="{StaticResource MensagemAtencao}" Visibility="Collapsed">
+    <Border x:Name="AvisoSeguranca" Style="{StaticResource MensagemErro}" Visibility="Collapsed">
       <TextBlock x:Name="AvisoSegurancaTexto" TextWrapping="Wrap" />
     </Border>
-    <Border x:Name="AvisoDuplicado" Style="{StaticResource Mensagem}" Visibility="Collapsed">
+    <Border x:Name="AvisoDuplicado" Style="{StaticResource MensagemAtencao}" Visibility="Collapsed">
       <TextBlock x:Name="AvisoDuplicadoTexto" TextWrapping="Wrap" />
     </Border>
 

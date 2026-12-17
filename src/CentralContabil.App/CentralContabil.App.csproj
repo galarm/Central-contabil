@@ -10,6 +10,13 @@
     <Product>Central Contábil</Product>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
+  <!-- Fonte Poppins embutida no aplicativo (licença SIL OFL 1.1 em Fontes\OFL-Poppins.txt). -->
+  <ItemGroup>
+    <Resource Include="Fontes\Poppins-Regular.ttf" />
+    <Resource Include="Fontes\Poppins-Medium.ttf" />
+    <Resource Include="Fontes\Poppins-SemiBold.ttf" />
+    <Resource Include="Fontes\OFL-Poppins.txt" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CentralContabil.Dominio\CentralContabil.Dominio.csproj" />
   </ItemGroup>

@@ -16,7 +16,7 @@
         <TextBlock x:Name="Aceitos" Style="{StaticResource Rotulo}" />
         <DockPanel>
           <Button Content="Escolher arquivo…" Style="{StaticResource BotaoSecundario}" DockPanel.Dock="Left" Click="Escolher_Click" />
-          <TextBlock x:Name="ArquivoEscolhido" VerticalAlignment="Center" Text="Nenhum arquivo escolhido" Foreground="{StaticResource TextoSuave}" />
+          <TextBlock x:Name="ArquivoEscolhido" VerticalAlignment="Center" Text="Nenhum arquivo escolhido" Foreground="{StaticResource TextoSecundario}" />
         </DockPanel>
         <TextBlock Text="Empresa (deixe em branco se não souber — vai para a triagem)" Style="{StaticResource Rotulo}" />
         <ComboBox x:Name="Empresa" DisplayMemberPath="Value" SelectedValuePath="Key" />

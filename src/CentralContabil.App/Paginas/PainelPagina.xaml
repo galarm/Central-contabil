@@ -4,9 +4,9 @@
   <UserControl.Resources>
     <!-- Números do topo: os prazos (mais importantes) maiores que os de documentos -->
     <Style x:Key="NumeroPrincipal" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="40" />
-      <Setter Property="FontWeight" Value="Light" />
-      <Setter Property="Foreground" Value="{StaticResource Teal}" />
+      <Setter Property="FontSize" Value="38" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="Foreground" Value="{StaticResource TextoSecundario}" />
       <Setter Property="Margin" Value="0,0,0,2" />
     </Style>
     <Style x:Key="NumeroSecundario" TargetType="TextBlock" BasedOn="{StaticResource NumeroPrincipal}">
@@ -15,7 +15,7 @@
     </Style>
     <Style x:Key="RotuloIndicador" TargetType="TextBlock">
       <Setter Property="FontSize" Value="12.5" />
-      <Setter Property="Foreground" Value="{StaticResource Teal}" />
+      <Setter Property="Foreground" Value="{StaticResource TextoSecundario}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
@@ -65,8 +65,8 @@
     </Grid>
 
     <!-- ============================================================ números
-         Uma faixa só, entre dois fios. Zero fica em Teal (calmo); acima de zero, em Mint. -->
-    <Border BorderBrush="{StaticResource Slate}" BorderThickness="0,1,0,1" Padding="0,20,0,14" Margin="0,0,0,16">
+         Uma faixa só, entre dois fios. Zero fica em texto secundário; acima de zero, na cor da situação. -->
+    <Border BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,1" Padding="0,20,0,14" Margin="0,0,0,16">
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="1.2*" /><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
@@ -77,7 +77,7 @@
             <TextBlock Text="obrigações atrasadas" Style="{StaticResource RotuloIndicador}" />
           </StackPanel>
         </Button>
-        <Border Grid.Column="1" BorderBrush="{StaticResource Slate}" BorderThickness="1,0,0,0" Padding="28,0,0,0">
+        <Border Grid.Column="1" BorderBrush="{StaticResource Borda}" BorderThickness="1,0,0,0" Padding="28,0,0,0">
           <Button Style="{StaticResource Indicador}" Click="IrObrigacoes" x:Name="IndSemana">
             <StackPanel>
               <TextBlock x:Name="NSemana" Style="{StaticResource NumeroPrincipal}" />
@@ -85,7 +85,7 @@
             </StackPanel>
           </Button>
         </Border>
-        <Border Grid.Column="2" BorderBrush="{StaticResource Slate}" BorderThickness="1,0,0,0" Padding="28,0,0,0">
+        <Border Grid.Column="2" BorderBrush="{StaticResource Borda}" BorderThickness="1,0,0,0" Padding="28,0,0,0">
           <Button Style="{StaticResource Indicador}" Click="IrTriagem" x:Name="IndTriagem">
             <StackPanel>
               <TextBlock x:Name="NTriagem" Style="{StaticResource NumeroSecundario}" />
@@ -93,7 +93,7 @@
             </StackPanel>
           </Button>
         </Border>
-        <Border Grid.Column="3" BorderBrush="{StaticResource Slate}" BorderThickness="1,0,0,0" Padding="28,0,0,0">
+        <Border Grid.Column="3" BorderBrush="{StaticResource Borda}" BorderThickness="1,0,0,0" Padding="28,0,0,0">
           <Button Style="{StaticResource Indicador}" Click="IrDocumentos" x:Name="IndProblemas">
             <StackPanel>
               <TextBlock x:Name="NProblemas" Style="{StaticResource NumeroSecundario}" />
@@ -105,7 +105,7 @@
     </Border>
 
     <!-- Frase-resumo: diz em uma linha o que importa agora -->
-    <TextBlock x:Name="Resumo" FontSize="13.5" Foreground="{StaticResource Mint}" TextWrapping="Wrap" Margin="0,0,0,30" />
+    <TextBlock x:Name="Resumo" FontSize="13.5" Foreground="{StaticResource Texto}" TextWrapping="Wrap" Margin="0,0,0,30" />
 
     <!-- Aviso só quando existe -->
     <Border x:Name="AvisoSemResponsavel" Style="{StaticResource MensagemAtencao}" Visibility="Collapsed" Margin="0,-8,0,32">
@@ -168,9 +168,9 @@
         <DataGrid x:Name="GradeResponsaveis" RowHeight="34" Margin="0,0,0,40" AutomationProperties.Name="Resumo por responsável">
           <DataGrid.Columns>
             <DataGridTextColumn Header="RESPONSÁVEL" Binding="{Binding Responsavel}" Width="*" />
-            <DataGridTextColumn Header="PEND." Binding="{Binding Pendentes}" Width="52" />
-            <DataGridTextColumn Header="ATRAS." Binding="{Binding Atrasadas}" Width="56" />
-            <DataGridTextColumn Header="7 DIAS" Binding="{Binding Semana}" Width="56" />
+            <DataGridTextColumn Header="PEND." Binding="{Binding Pendentes}" Width="60" />
+            <DataGridTextColumn Header="ATRAS." Binding="{Binding Atrasadas}" Width="66" />
+            <DataGridTextColumn Header="7 DIAS" Binding="{Binding Semana}" Width="62" />
           </DataGrid.Columns>
         </DataGrid>
 

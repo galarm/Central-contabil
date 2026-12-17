@@ -8,8 +8,8 @@ using System.Windows.Media;
 namespace CentralContabil.App.Infra;
 
 /// <summary>
-/// Aplica a identidade visual em TODAS as janelas do aplicativo: fundo Navy, texto Mint,
-/// fonte, números tabulares e a barra de título do Windows na mesma cor do app.
+/// Aplica a identidade visual em TODAS as janelas do aplicativo: fundo, texto e fonte (Poppins)
+/// definidos em App.xaml, e a barra de título do Windows na mesma cor do app.
 /// Também dá nome acessível aos campos a partir do rótulo que está logo acima deles.
 /// </summary>
 public static class TemaEscuro
@@ -27,11 +27,12 @@ public static class TemaEscuro
     {
         var app = Application.Current;
         if (w.ReadLocalValue(Control.BackgroundProperty) == DependencyProperty.UnsetValue)
-            w.Background = (Brush)app.FindResource("Navy");
-        w.Foreground = (Brush)app.FindResource("Mint");
-        w.FontFamily = new FontFamily("Segoe UI");
+            w.Background = (Brush)app.FindResource("Fundo");
+        w.Foreground = (Brush)app.FindResource("Texto");
+        w.FontFamily = (FontFamily)app.FindResource("Fonte");
         w.FontSize = 14;
-        // Datas, valores e contagens com algarismos de mesma largura (alinham nas colunas).
+        // Pede algarismos de mesma largura. A Poppins NÃO tem esse recurso (tnum), então com ela
+        // isto não tem efeito; fica para o caso de a fonte dos números mudar (ver DESIGN_SYSTEM.md).
         System.Windows.Documents.Typography.SetNumeralAlignment(w, FontNumeralAlignment.Tabular);
         try
         {
@@ -39,9 +40,9 @@ public static class TemaEscuro
             var sim = 1;
             // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (Windows 10 20H1+ e Windows 11)
             if (DwmSetWindowAttribute(hwnd, 20, ref sim, sizeof(int)) != 0) DwmSetWindowAttribute(hwnd, 19, ref sim, sizeof(int));
-            // Windows 11: barra de título Navy com texto Mint (35 = cor da barra, 36 = cor do texto).
-            var fundo = CorWindows((Color)app.FindResource("CorNavy"));
-            var texto = CorWindows((Color)app.FindResource("CorMint"));
+            // Windows 11: barra de título na cor do Fundo com o Texto principal (35 = cor da barra, 36 = cor do texto).
+            var fundo = CorWindows((Color)app.FindResource("CorFundo"));
+            var texto = CorWindows((Color)app.FindResource("CorTexto"));
             DwmSetWindowAttribute(hwnd, 35, ref fundo, sizeof(int));
             DwmSetWindowAttribute(hwnd, 36, ref texto, sizeof(int));
         }

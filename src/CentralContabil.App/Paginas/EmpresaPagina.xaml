@@ -32,8 +32,8 @@
           <DataGrid x:Name="GradeRegimes" MaxHeight="200">
             <DataGrid.Columns>
               <DataGridTextColumn Header="REGIME" Binding="{Binding Regime}" Width="*" />
-              <DataGridTextColumn Header="INÍCIO" Binding="{Binding Inicio}" Width="100" />
-              <DataGridTextColumn Header="FIM" Binding="{Binding Fim}" Width="100" />
+              <DataGridTextColumn Header="INÍCIO" Binding="{Binding Inicio}" Width="110" />
+              <DataGridTextColumn Header="FIM" Binding="{Binding Fim}" Width="110" />
             </DataGrid.Columns>
           </DataGrid>
           <Expander x:Name="PainelMudarRegime" Header="Mudar regime" Margin="0,10,0,0">
@@ -55,7 +55,7 @@
             <DataGrid.Columns>
               <DataGridTextColumn Header="FUNCIONÁRIO" Binding="{Binding Nome}" Width="*" />
               <DataGridTextColumn Header="TIPO" Binding="{Binding TipoTexto}" Width="150" />
-              <DataGridTextColumn Header="ÁREA" Binding="{Binding AreaTexto}" Width="100" />
+              <DataGridTextColumn Header="ÁREA" Binding="{Binding AreaTexto}" Width="115" />
               <DataGridTemplateColumn x:Name="ColunaRemover" Width="90">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate><Button Content="Remover" Style="{StaticResource BotaoPequeno}" Tag="{Binding Id}" Click="RemoverAcesso_Click" /></DataTemplate>
@@ -113,9 +113,9 @@
             
             <DataGrid.Columns>
               <DataGridTextColumn Header="OBRIGAÇÃO" Binding="{Binding Nome}" Width="*" />
-              <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="75" />
-              <DataGridTextColumn Header="VENCE" Binding="{Binding Vencimento}" Width="90" />
-              <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="110" />
+              <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="80" />
+              <DataGridTextColumn Header="VENCE" Binding="{Binding Vencimento}" Width="105" />
+              <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="140" ElementStyle="{StaticResource TextoSituacao}" />
             </DataGrid.Columns>
           </DataGrid>
         </StackPanel>
@@ -128,8 +128,8 @@
             
             <DataGrid.Columns>
               <DataGridTextColumn Header="ARQUIVO" Binding="{Binding Nome}" Width="*" />
-              <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="75" />
-              <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="*" />
+              <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="80" />
+              <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="*" ElementStyle="{StaticResource TextoSituacao}" />
             </DataGrid.Columns>
           </DataGrid>
         </StackPanel>

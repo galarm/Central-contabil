@@ -67,7 +67,7 @@ public partial class EnviarDocumentoPagina : UserControl, IPagina
         _ultimoEnviado = r.DocumentoId;
         var liberado = r.Verificacao == "limpo";
         Resultado.Visibility = Visibility.Visible;
-        Resultado.Style = (Style)FindResource(liberado ? "Mensagem" : "MensagemAtencao");
+        Resultado.Style = (Style)FindResource(liberado ? "MensagemSucesso" : "MensagemErro");
         ResultadoTexto.Text = (liberado
             ? $"“{nome}” recebido e liberado pela verificação."
             : $"“{nome}” NÃO foi liberado ({Rotulos.De(Rotulos.Verificacoes, r.Verificacao)}): {r.Mensagem} O arquivo ficou em quarentena.")

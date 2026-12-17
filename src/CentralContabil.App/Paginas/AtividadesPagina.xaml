@@ -13,7 +13,7 @@
           <Button Content="Filtrar" Style="{StaticResource BotaoSecundario}" VerticalAlignment="Bottom" Click="Filtrar_Click" />
         </WrapPanel>
         <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" Margin="0,16,0,0" />
-        <Border BorderBrush="{StaticResource Slate}" BorderThickness="0,0,0,1" Margin="0,8,0,18" />
+        <Border BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1" Margin="0,8,0,18" />
         <ItemsControl x:Name="Lista" ItemTemplate="{StaticResource ItemAtividade}" />
       </StackPanel>
     </Border>
