@@ -17,6 +17,7 @@ public partial class EmpresasPagina : UserControl, IPagina
         var admin = Sessao.EhAdmin;
         Descricao.Text = admin ? "Todas as empresas do escritório." : "Empresas da sua carteira ou liberadas a você.";
         BotaoNova.Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
+        BotaoImportar.Visibility = BotaoNova.Visibility;
         PainelResponsavel.Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
         Regime.ItemsSource = Opcao.De(Rotulos.Regimes, "Todos");
         Regime.SelectedIndex = 0;
@@ -51,6 +52,8 @@ public partial class EmpresasPagina : UserControl, IPagina
     {
         if (Grade.SelectedItem is LinhaEmpresa l) PrincipalJanela.Atual.Ir(new EmpresaPagina(l.Id));
     }
+
+    private void Importar_Click(object sender, RoutedEventArgs e) => PrincipalJanela.Atual.Ir(new ImportarEmpresasPagina());
 
     private void Nova_Click(object sender, RoutedEventArgs e)
     {

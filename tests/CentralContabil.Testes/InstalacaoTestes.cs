@@ -87,3 +87,42 @@ public class InstalacaoTestes
         Assert.True(ruins.Count == 0, "Sem CRLF: " + string.Join(", ", ruins));
     }
 }
+
+/// <summary>A atualização pelo GitHub nunca pode deixar o escritório sem servidor.</summary>
+public class AtualizacaoTestes
+{
+    private static string Bat()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d is not null && !File.Exists(Path.Combine(d.FullName, "CentralContabil.slnx"))) d = d.Parent;
+        return File.ReadAllText(Path.Combine(d!.FullName, "atualizar-do-github.bat"));
+    }
+
+    [Fact] public void TestaAVersaoNovaAParteAntesDeDesligarOServidor()
+    {
+        var bat = Bat();
+        var testes = bat.IndexOf("dotnet test %VERIF%", StringComparison.Ordinal);
+        var desliga = bat.IndexOf("taskkill /im CentralContabil.Servidor.exe", StringComparison.Ordinal);
+        Assert.True(testes > 0 && desliga > testes, "Os testes precisam rodar na pasta separada ANTES de desligar o servidor.");
+        Assert.Contains("git worktree add -q --detach %VERIF% %NOVA%", bat);
+        Assert.Contains("copy /y .env %VERIF%\\.env", bat);
+        Assert.Contains("if exist %VERIF%\\.env del /q %VERIF%\\.env", bat); // a cópia do .env não fica para trás
+    }
+
+    [Fact] public void SeCompilacaoOuBancoFalharemVoltaParaAVersaoAnteriorERelegaTudo()
+    {
+        var bat = Bat();
+        var voltar = bat[bat.IndexOf(":voltar", StringComparison.Ordinal)..];
+        Assert.Contains("git reset -q --hard %ANTIGA%", voltar);
+        Assert.Contains("dotnet build", voltar);
+        Assert.Contains("goto voltar", bat[bat.IndexOf("dotnet build CentralContabil.slnx", StringComparison.Ordinal)..]);
+        Assert.Contains("migrar", bat);
+        var falhou = bat[bat.IndexOf(":falhou\r\n", StringComparison.Ordinal)..];
+        Assert.Contains("call :ligar %APP_ABERTO%", falhou);
+        Assert.Contains("ATUALIZAÇÃO NÃO FEITA", falhou);
+        Assert.Contains("A versão anterior continua funcionando", falhou);
+        // Religar: liga o servidor se ele estiver desligado.
+        var ligar = bat[bat.IndexOf(":ligar\r\n", StringComparison.Ordinal)..];
+        Assert.Contains("call iniciar-servidor.bat", ligar);
+    }
+}

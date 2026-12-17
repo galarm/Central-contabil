@@ -70,7 +70,7 @@ Cada `.bat` escreve o que aconteceu em `logs\` (por exemplo `logs\preparar-banco
 
 | Arquivo | Quando usar |
 |---|---|
-| `atualizar-do-github.bat` | Baixa a versão mais nova do GitHub, roda os testes e, se passarem, compila e abre |
+| `atualizar-do-github.bat` | Baixa a versão mais nova do GitHub e testa à parte, **com o servidor ligado**. Só troca de versão se tudo passar; se a compilação ou o banco falharem, volta para a versão anterior e religa tudo |
 | `atualizar-e-abrir.bat` | Depois de qualquer atualização: fecha tudo, compila, liga o servidor e abre o aplicativo |
 | `iniciar-servidor.bat` | Liga só o servidor (janela minimizada; fechar a janela desliga) |
 | `iniciar-aplicativo.bat` | Abre só o aplicativo neste PC |
@@ -81,6 +81,18 @@ Cada `.bat` escreve o que aconteceu em `logs\` (por exemplo `logs\preparar-banco
 O servidor precisa estar ligado para qualquer funcionário usar o aplicativo.
 
 ---
+
+## 4.1 Importar empresas de uma planilha
+
+Em **Empresas > Importar planilha** (só administrador):
+
+1. **Baixar planilha-modelo**: colunas Razão social, CNPJ, Regime, Desde (dd/mm/aaaa), Código no Domínio e Responsável.
+   Aceita também `.csv` separado por ponto e vírgula.
+2. **Escolher planilha…**: a Central mostra uma **prévia** de cada linha, sem gravar nada:
+   CNPJ inválido, CNPJ repetido na planilha, empresa já cadastrada, regime desconhecido, data inválida e
+   responsável não encontrado são erros (a linha não pode ser importada); falta de responsável é só aviso.
+3. Marque as linhas e clique em **Importar**. Só as marcadas são gravadas, depois de validadas de novo.
+   Se alguma ficou com erro nesse meio-tempo, nada é gravado. Cada empresa importada fica no Registro de atividades.
 
 ## 5. Calculadora CBS/IBS (Simples Nacional)
 

@@ -12,7 +12,7 @@ namespace CentralContabil.Testes;
 /// Rodam em ordem (um de cada vez), pois compartilham o mesmo banco.
 /// </summary>
 [TestCaseOrderer("CentralContabil.Testes.OrdemAlfabetica", "CentralContabil.Testes")]
-public class AcessoEFluxosTestes(BancoDeTeste b) : IClassFixture<BancoDeTeste>
+public partial class AcessoEFluxosTestes(BancoDeTeste b) : IClassFixture<BancoDeTeste>
 {
     private static byte[] T(string s) => Encoding.UTF8.GetBytes(s);
     private static DadosEnvio Envio(Guid? empresa, string tipo = "outro", string? comp = null) => new(empresa, tipo, comp, "email", null, null);

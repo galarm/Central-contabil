@@ -83,3 +83,27 @@ public sealed record SimulacaoResumo(Guid Id, Guid EmpresaId, DateTime CriadoEm,
     string TpDoc, string Situacao, decimal? TotalCbs, decimal? TotalIbs, string? VersaoCalculadora, string? VersaoBancoCalculadora);
 public sealed record SimulacaoDetalhe(SimulacaoResumo Resumo, string EmpresaNome, string DadosEnviados, string Resultado,
     int HttpStatus, List<DescricaoErroCalculadora> Erros);
+
+// ---------------- importação de empresas por planilha
+/// <summary>Planilha enviada para a prévia (o conteúdo vai em base64).</summary>
+public sealed record PedidoPreviaImportacao(string NomeArquivo, string ConteudoBase64);
+
+/// <summary>
+/// Uma linha da planilha. Os campos de texto são os da planilha (como vieram);
+/// RegimeCodigo, DesdeData e ResponsavelId são o que a Central entendeu.
+/// </summary>
+public sealed record LinhaImportacao(
+    int Linha, string RazaoSocial, string Cnpj, string Regime, string Desde, string? CodigoDominio, string? Responsavel,
+    string? RegimeCodigo, string? DesdeData, Guid? ResponsavelId, string? ResponsavelNome,
+    List<string> Erros, List<string> Avisos)
+{
+    public bool Pronta => Erros.Count == 0;
+}
+
+public sealed record PreviaImportacao(string NomeArquivo, List<LinhaImportacao> Linhas);
+
+/// <summary>Só as linhas que o usuário marcou. O servidor valida tudo de novo antes de gravar.</summary>
+public sealed record PedidoConfirmarImportacao(string NomeArquivo, List<LinhaImportacao> Linhas);
+
+/// <summary>Se alguma linha confirmada tiver erro agora, nada é gravado (Importadas = 0) e ela volta em Recusadas.</summary>
+public sealed record ResultadoImportacao(int Importadas, List<LinhaImportacao> Recusadas);

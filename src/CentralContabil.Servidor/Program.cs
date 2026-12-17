@@ -92,6 +92,7 @@ builder.Services.AddSingleton<AtividadesServico>();
 builder.Services.AddSingleton<PainelServico>();
 builder.Services.AddSingleton<ICalculadoraSimples>(new CalculadoraHttp(amb.CalculadoraUrl));
 builder.Services.AddSingleton<SimulacoesServico>();
+builder.Services.AddSingleton<ImportacaoEmpresasServico>();
 
 var app = builder.Build();
 var log = app.Logger;
@@ -171,6 +172,11 @@ api.MapPut("/empresas/{id:guid}", async (Guid id, EmpresaDados p, HttpContext h,
 api.MapPost("/empresas/{id:guid}/regime", async (Guid id, PedidoMudarRegime p, HttpContext h, EmpresasServico s) => { await s.MudarRegimeAsync(U(h), id, p); return Results.NoContent(); });
 api.MapPost("/empresas/{id:guid}/contatos", async (Guid id, PedidoNovoContato p, HttpContext h, EmpresasServico s) => { await s.AdicionarContatoAsync(U(h), id, p); return Results.NoContent(); });
 api.MapPost("/contatos/{id:guid}/alternar", async (Guid id, HttpContext h, EmpresasServico s) => { await s.AlternarContatoAsync(U(h), id); return Results.NoContent(); });
+// importação por planilha: prévia (não grava) e confirmação (grava só as linhas marcadas)
+api.MapGet("/empresas/importacao/modelo", () =>
+    Results.File(ImportacaoEmpresasServico.Modelo(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "modelo-importacao-empresas.xlsx"));
+api.MapPost("/empresas/importacao/previa", (PedidoPreviaImportacao p, HttpContext h, ImportacaoEmpresasServico s) => s.PreviaAsync(U(h), p));
+api.MapPost("/empresas/importacao/confirmar", (PedidoConfirmarImportacao p, HttpContext h, ImportacaoEmpresasServico s) => s.ConfirmarAsync(U(h), p));
 api.MapPost("/carteira", async (PedidoAtribuir p, HttpContext h, EmpresasServico s) => { await s.AtribuirAsync(U(h), p); return Results.NoContent(); });
 api.MapDelete("/acessos/{id:guid}", async (Guid id, HttpContext h, EmpresasServico s) => { await s.RemoverAcessoAsync(U(h), id); return Results.NoContent(); });
 

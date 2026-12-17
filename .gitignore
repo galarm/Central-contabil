@@ -30,3 +30,6 @@ atualizacao-visual.zip
 
 # histórico antigo desta pasta, guardado pelo ligar-ao-github.bat
 .git-antigo/
+
+# pasta temporária onde o atualizar-do-github.bat testa a versão nova
+.verificacao/

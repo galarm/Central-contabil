@@ -8,7 +8,10 @@
         <TextBlock Text="Empresas" Style="{StaticResource Titulo}" />
         <TextBlock x:Name="Descricao" Style="{StaticResource Subtitulo}" />
       </StackPanel>
-      <Button x:Name="BotaoNova" Grid.Column="1" Content="Nova empresa" VerticalAlignment="Top" Margin="16,0,0,0" Click="Nova_Click" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+        <Button x:Name="BotaoImportar" Content="Importar planilha" Style="{StaticResource BotaoSecundario}" Margin="16,0,0,0" Click="Importar_Click" />
+        <Button x:Name="BotaoNova" Content="Nova empresa" Margin="8,0,0,0" Click="Nova_Click" />
+      </StackPanel>
     </Grid>
     <Border Style="{StaticResource Cartao}">
       <StackPanel>
