@@ -27,3 +27,6 @@ next-env.d.ts
 # pacotes de atualização trazidos pelo Claude (só no PC, não versionar)
 aplicar-atualizacao.bat
 atualizacao-visual.zip
+
+# histórico antigo desta pasta, guardado pelo ligar-ao-github.bat
+.git-antigo/

@@ -102,10 +102,33 @@ Toda simulação fica no histórico da empresa e não pode ser alterada nem apag
 
 ## 6. Usar em outros PCs do escritório
 
-1. No PC do servidor, rode `publicar-aplicativo.bat`.
-2. Copie a pasta `publicado\aplicativo` inteira (tem o `CentralContabil.exe` e o `servidor.json`)
-   para o outro PC e abra o `CentralContabil.exe`.
-3. Libere a porta do servidor no firewall do PC do servidor (porta `SERVIDOR_PORTA`, padrão 5443).
+**No PC do servidor (uma vez):**
+
+1. Deixe o servidor ligado pelo menos uma vez (ele cria o `servidor.json`).
+2. Rode `liberar-firewall.bat`. O Windows pergunta se permite (é preciso ser administrador).
+   Ele abre **só** a porta do servidor (`SERVIDOR_PORTA`, padrão 5443), **só** para a rede local e
+   **só** em rede Privada/Domínio. O banco e a calculadora continuam fechados.
+   No fim, ele mostra o nome e o IP deste PC (resultado em `logs\firewall.log`).
+3. Se ele avisar que a rede está como **Pública**, mude para **Privada** em
+   Configurações > Rede e Internet > (sua rede) > Propriedades.
+4. Rode `publicar-aplicativo.bat`. Ele gera `publicado\CentralContabil-aplicativo.zip`.
+
+**Em cada PC de funcionário:**
+
+1. Copie o `CentralContabil-aplicativo.zip` (pen drive ou pasta compartilhada) e extraia.
+2. Dê dois cliques em `instalar.bat` (não precisa ser administrador).
+   Ele instala em `%LOCALAPPDATA%\Programs\CentralContabil`, cria o atalho **Central Contábil**
+   na Área de Trabalho e no Menu Iniciar e testa se o servidor responde.
+3. Abra pelo atalho e entre com o usuário do funcionário.
+
+**Para atualizar** os outros PCs depois de uma versão nova: rode de novo o `publicar-aplicativo.bat`
+e o `instalar.bat` em cada PC (ele substitui o programa e mantém os atalhos).
+
+**Se não conectar:** o servidor está ligado? o `liberar-firewall.bat` foi rodado? os PCs estão na
+mesma rede? Se o nome do servidor não for encontrado, abra o `servidor.json` no Bloco de Notas,
+troque o nome pelo IP mostrado pelo `liberar-firewall.bat` (ex.: `https://192.168.0.10:5443`) e rode
+o `instalar.bat` de novo. O `servidor.json` não tem senha nem chave: só o endereço e a impressão digital
+do certificado, que o aplicativo usa para recusar qualquer servidor falso.
 
 ---
 
