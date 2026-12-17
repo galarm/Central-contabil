@@ -55,7 +55,7 @@ public partial class PrincipalJanela : Window
 
     private void Menu_Click(object sender, RoutedEventArgs e)
     {
-        UserControl? p = ((Button)sender).Tag as string switch
+        UserControl? p = (((Button)sender).Tag as string) switch
         {
             "painel" => new PainelPagina(),
             "empresas" => new EmpresasPagina(),

@@ -2,6 +2,7 @@ using System.Text;
 using CentralContabil.Dominio.Contratos;
 using CentralContabil.Servidor.Antivirus;
 using CentralContabil.Servidor.Infra;
+using CentralContabil.Servidor.Servicos;
 
 namespace CentralContabil.Testes;
 
