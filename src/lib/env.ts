@@ -15,6 +15,7 @@ const esquema = z.object({
     .enum(["true", "false"])
     .default("true")
     .transform((v) => v === "true"),
+  FUSO_HORARIO: z.string().default("America/Sao_Paulo"),
   NODE_ENV: z.string().default("development"),
 });
 
