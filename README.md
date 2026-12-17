@@ -16,6 +16,10 @@ Nesta etapa: **login com e-mail e senha, empresas e carteira, documentos (envio 
 | Git | `git --version` | |
 | Microsoft Defender | Já vem no Windows | Usado pelo app para verificar os arquivos |
 
+> **Atalho:** na pasta do projeto há arquivos `.bat` que fazem tudo com dois cliques:
+> `instalar.bat` → preencha as senhas no `.env` → `preparar-banco.bat` → `iniciar.bat` (use este no dia a dia).
+> `testar.bat` roda os testes. O que cada um fez fica registrado na pasta `logs`.
+
 Os comandos abaixo são digitados no **PowerShell**, dentro da pasta do projeto
 (ex.: `cd C:\Projetos\central-contabil`).
 
