@@ -2,7 +2,7 @@
  * Prepara um banco de TESTE limpo (apaga tudo e aplica as migrações).
  * Por segurança, só roda se o nome do banco tiver "test" e for diferente do principal.
  */
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { conectar, definirBanco } from "@/db";
@@ -21,7 +21,9 @@ export async function prepararBancoDeTeste() {
 
   // Isola o app: qualquer acesso ao banco vai para o banco de teste; arquivos numa pasta temporária.
   process.env.DATABASE_URL = url;
-  process.env.ARMAZENAMENTO_DIR = mkdtempSync(path.join(process.cwd(), "testes", "tmp", "arq-"));
+  const tmp = path.join(process.cwd(), "testes", "tmp");
+  mkdirSync(tmp, { recursive: true });
+  process.env.ARMAZENAMENTO_DIR = mkdtempSync(path.join(tmp, "arq-"));
 
   const conexao = conectar(url);
   await conexao.pool.query("DROP SCHEMA IF EXISTS public CASCADE; DROP SCHEMA IF EXISTS drizzle CASCADE; CREATE SCHEMA public;");
