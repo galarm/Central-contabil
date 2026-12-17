@@ -32,7 +32,7 @@ public static class TemaEscuro
         w.FontFamily = new FontFamily("Segoe UI");
         w.FontSize = 14;
         // Datas, valores e contagens com algarismos de mesma largura (alinham nas colunas).
-        Typography.SetNumeralAlignment(w, FontNumeralAlignment.Tabular);
+        System.Windows.Documents.Typography.SetNumeralAlignment(w, FontNumeralAlignment.Tabular);
         try
         {
             var hwnd = new WindowInteropHelper(w).Handle;
