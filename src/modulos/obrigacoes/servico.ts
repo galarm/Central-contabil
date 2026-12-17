@@ -3,7 +3,7 @@ import { z } from "zod";
 import { banco } from "@/db";
 import { ref } from "@/db/ref";
 import { empresaAcessos, empresaRegimes, empresas, obrigacaoRegras, obrigacoes, usuarios } from "@/db/esquema";
-import { hojeISO, somarDias } from "@/lib/datas";
+import { formatarCompetencia, formatarData, hojeISO, somarDias } from "@/lib/datas";
 import { ErroValidacao } from "@/lib/erros";
 import { ErroAcesso, exigirPerfilAdmin, filtroEmpresa, podeAcessarEmpresa, type UsuarioLogado } from "@/modulos/acesso/regras";
 import { diferenca, registrarAtividade } from "@/modulos/auditoria/registrar";
@@ -131,7 +131,7 @@ export async function gerarObrigacoes(u: UsuarioLogado, competencia: string) {
             entidade: "obrigacao",
             entidadeId: nova.id,
             empresaId: e.id,
-            descricao: `Obrigação ${r.nome} (${competencia.slice(5)}/${competencia.slice(0, 4)}) gerada; vence em ${vencimento}${resp ? `; responsável ${resp.nome}` : "; sem responsável"}.`,
+            descricao: `Obrigação ${r.nome} (${formatarCompetencia(competencia)}) gerada; vence em ${formatarData(vencimento)}${resp ? `; responsável ${resp.nome}` : "; sem responsável"}.`,
             depois: { regra: r.nome, competencia, vencimento, regime, responsavel: resp?.nome ?? null },
           },
           tx,
@@ -219,7 +219,7 @@ export async function concluirObrigacao(u: UsuarioLogado, id: string) {
         entidade: "obrigacao",
         entidadeId: id,
         empresaId: o.empresaId,
-        descricao: `Obrigação ${nome} (${o.competencia}) marcada como concluída por ${u.nome}${o.vencimento < hojeISO() ? " — após o vencimento" : ""}.`,
+        descricao: `Obrigação ${nome} (${formatarCompetencia(o.competencia)}) marcada como concluída por ${u.nome}${o.vencimento < hojeISO() ? " — após o vencimento" : ""}.`,
         antes: { status: "pendente" },
         depois: { status: "concluida", concluidaPor: u.nome, concluidaEm: agora.toISOString() },
       },
@@ -235,7 +235,7 @@ export async function reabrirObrigacao(u: UsuarioLogado, id: string) {
     await tx.update(obrigacoes).set({ status: "pendente", concluidaPor: null, concluidaEm: null }).where(eq(obrigacoes.id, id));
     await registrarAtividade(
       u,
-      { acao: "obrigacao.reaberta", entidade: "obrigacao", entidadeId: id, empresaId: o.empresaId, descricao: `Obrigação ${nome} (${o.competencia}) reaberta por ${u.nome}.`, antes: { status: "concluida" }, depois: { status: "pendente" } },
+      { acao: "obrigacao.reaberta", entidade: "obrigacao", entidadeId: id, empresaId: o.empresaId, descricao: `Obrigação ${nome} (${formatarCompetencia(o.competencia)}) reaberta por ${u.nome}.`, antes: { status: "concluida" }, depois: { status: "pendente" } },
       tx,
     );
   });
@@ -250,7 +250,7 @@ export async function mudarResponsavelObrigacao(u: UsuarioLogado, id: string, re
     await tx.update(obrigacoes).set({ responsavelId }).where(eq(obrigacoes.id, id));
     await registrarAtividade(
       u,
-      { acao: "obrigacao.responsavel", entidade: "obrigacao", entidadeId: id, empresaId: o.empresaId, descricao: `Responsável por ${nome} (${o.competencia}) alterado para ${novo?.nome ?? "ninguém"}.`, antes: { responsavelId: o.responsavelId }, depois: { responsavelId } },
+      { acao: "obrigacao.responsavel", entidade: "obrigacao", entidadeId: id, empresaId: o.empresaId, descricao: `Responsável por ${nome} (${formatarCompetencia(o.competencia)}) alterado para ${novo?.nome ?? "ninguém"}.`, antes: { responsavelId: o.responsavelId }, depois: { responsavelId } },
       tx,
     );
   });

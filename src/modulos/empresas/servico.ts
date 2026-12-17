@@ -160,7 +160,7 @@ export async function criarEmpresa(u: UsuarioLogado, dados: z.input<typeof esque
         entidade: "empresa",
         entidadeId: nova.id,
         empresaId: nova.id,
-        descricao: `Empresa ${nova.razaoSocial} cadastrada (${REGIMES[regime]} desde ${regimeInicio}).`,
+        descricao: `Cadastro criado: ${nova.razaoSocial} (${REGIMES[regime]} desde ${regimeInicio}).`,
         depois: { ...nova, regime, regimeInicio },
       },
       tx,

@@ -5,6 +5,8 @@ const maxMb = Number(process.env.MAX_UPLOAD_MB || 25);
 const nextConfig: NextConfig = {
   // Não revela a tecnologia usada no cabeçalho das respostas.
   poweredByHeader: false,
+  // Esconde o selo de desenvolvimento do Next.js no canto da tela.
+  devIndicators: false,
   // "pg" e o leitor de tipos de arquivo rodam só no servidor.
   serverExternalPackages: ["pg"],
   experimental: {
