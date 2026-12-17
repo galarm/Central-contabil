@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Regras puras e contratos compartilhados entre o servidor e o aplicativo. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CentralContabil.Dominio</RootNamespace>
+  </PropertyGroup>
+</Project>

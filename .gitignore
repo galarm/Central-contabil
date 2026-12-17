@@ -1,18 +1,25 @@
-# dependências e build
-node_modules/
-.next/
-out/
-*.tsbuildinfo
-next-env.d.ts
+# compilação .NET
+bin/
+obj/
+publicado/
+*.user
+.vs/
 
 # segredos — NUNCA versionar
 .env
 .env.*
 !.env.example
 
-# dados locais (arquivos de clientes e backups)
+# dados locais (arquivos de clientes, certificado, backups, logs)
 armazenamento/
-backups/
-testes/tmp/
 armazenamento_antes_da_restauracao_*/
+dados-servidor/
+backups/
 logs/
+
+# versão antiga (Next.js) — enquanto ainda existir na pasta
+node_modules/
+.next/
+testes/tmp/
+*.tsbuildinfo
+next-env.d.ts

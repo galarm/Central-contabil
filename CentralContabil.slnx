@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CentralContabil.Dominio/CentralContabil.Dominio.csproj" />
+    <Project Path="src/CentralContabil.Servidor/CentralContabil.Servidor.csproj" />
+    <Project Path="src/CentralContabil.App/CentralContabil.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CentralContabil.Testes/CentralContabil.Testes.csproj" />
+  </Folder>
+</Solution>

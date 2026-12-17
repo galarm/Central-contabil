@@ -1,0 +1,140 @@
+<UserControl x:Class="CentralContabil.App.Paginas.PainelPagina"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style x:Key="Numero" TargetType="Border">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
+      <Setter Property="BorderThickness" Value="5,1,1,1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="Margin" Value="0,0,12,14" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style x:Key="GradeObrig" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+      <Setter Property="MaxHeight" Value="330" />
+    </Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <Grid>
+      <StackPanel>
+        <TextBlock x:Name="Ola" Style="{StaticResource Titulo}" />
+        <TextBlock x:Name="Visao" Style="{StaticResource Subtitulo}" />
+      </StackPanel>
+      <Button Content="Enviar documento" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Enviar_Click" />
+    </Grid>
+
+    <UniformGrid Columns="4">
+      <Border Style="{StaticResource Numero}" x:Name="CartaoAtrasadas" MouseLeftButtonUp="IrObrigacoes">
+        <StackPanel><TextBlock x:Name="NAtrasadas" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Navy}" /><TextBlock Text="obrigações atrasadas" Style="{StaticResource Suave}" /></StackPanel>
+      </Border>
+      <Border Style="{StaticResource Numero}" x:Name="CartaoSemana" MouseLeftButtonUp="IrObrigacoes">
+        <StackPanel><TextBlock x:Name="NSemana" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Navy}" /><TextBlock Text="vencem nos próximos 7 dias" Style="{StaticResource Suave}" /></StackPanel>
+      </Border>
+      <Border Style="{StaticResource Numero}" x:Name="CartaoTriagem" MouseLeftButtonUp="IrTriagem">
+        <StackPanel><TextBlock x:Name="NTriagem" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Navy}" /><TextBlock Text="documentos aguardando triagem" Style="{StaticResource Suave}" /></StackPanel>
+      </Border>
+      <Border Style="{StaticResource Numero}" x:Name="CartaoProblemas" MouseLeftButtonUp="IrDocumentos">
+        <StackPanel><TextBlock x:Name="NProblemas" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Navy}" /><TextBlock Text="documentos com problema / pendentes" Style="{StaticResource Suave}" /></StackPanel>
+      </Border>
+    </UniformGrid>
+
+    <Border x:Name="AvisoSemResponsavel" Style="{StaticResource Mensagem}" Background="{StaticResource AlertaFundo}" Visibility="Collapsed">
+      <TextBlock x:Name="TextoSemResponsavel" Foreground="{StaticResource Alerta}" />
+    </Border>
+
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+
+      <Border Style="{StaticResource Cartao}">
+        <StackPanel>
+          <TextBlock Text="Obrigações atrasadas" Style="{StaticResource Secao}" />
+          <DataGrid x:Name="GradeAtrasadas" Style="{StaticResource GradeObrig}" MouseDoubleClick="Obrigacao_DoubleClick">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Vence" Binding="{Binding Vencimento}" Width="90" />
+              <DataGridTextColumn Header="Obrigação" Binding="{Binding Nome}" Width="*" />
+              <DataGridTextColumn Header="Empresa" Binding="{Binding Empresa}" Width="*" />
+              <DataGridTextColumn Header="Resp." Binding="{Binding Responsavel}" Width="110" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock x:Name="VazioAtrasadas" Text="Nenhuma obrigação atrasada." Style="{StaticResource Suave}" FontStyle="Italic" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Style="{StaticResource Cartao}">
+        <StackPanel>
+          <TextBlock Text="Vencem nesta semana" Style="{StaticResource Secao}" />
+          <DataGrid x:Name="GradeSemana" Style="{StaticResource GradeObrig}" MouseDoubleClick="Obrigacao_DoubleClick">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Vence" Binding="{Binding Vencimento}" Width="90" />
+              <DataGridTextColumn Header="Obrigação" Binding="{Binding Nome}" Width="*" />
+              <DataGridTextColumn Header="Empresa" Binding="{Binding Empresa}" Width="*" />
+              <DataGridTextColumn Header="Resp." Binding="{Binding Responsavel}" Width="110" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock x:Name="VazioSemana" Text="Nada vencendo nos próximos 7 dias." Style="{StaticResource Suave}" FontStyle="Italic" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Row="1" Style="{StaticResource Cartao}">
+        <StackPanel>
+          <TextBlock Text="Documentos recentes" Style="{StaticResource Secao}" />
+          <DataGrid x:Name="GradeRecentes" MaxHeight="300" MouseDoubleClick="Documento_DoubleClick">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Arquivo" Binding="{Binding Nome}" Width="*" />
+              <DataGridTextColumn Header="Empresa" Binding="{Binding Empresa}" Width="*" />
+              <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Border>
+      <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Cartao}">
+        <StackPanel>
+          <TextBlock Text="Triagem e problemas" Style="{StaticResource Secao}" />
+          <DataGrid x:Name="GradeTriagem" MaxHeight="300" MouseDoubleClick="Documento_DoubleClick">
+            <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="Background" Value="{Binding Fundo}" /></Style></DataGrid.RowStyle>
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Arquivo" Binding="{Binding Nome}" Width="*" />
+              <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock x:Name="VazioTriagem" Text="Nada aguardando triagem nem com problema." Style="{StaticResource Suave}" FontStyle="Italic" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Row="2" Style="{StaticResource Cartao}">
+        <StackPanel>
+          <TextBlock Text="Empresas com pendências" Style="{StaticResource Secao}" />
+          <DataGrid x:Name="GradePendencias" MaxHeight="300" MouseDoubleClick="Empresa_DoubleClick">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Empresa" Binding="{Binding RazaoSocial}" Width="*" />
+              <DataGridTextColumn Header="Atrasadas" Binding="{Binding Atrasadas}" Width="80" />
+              <DataGridTextColumn Header="Semana" Binding="{Binding Semana}" Width="70" />
+              <DataGridTextColumn Header="Docs" Binding="{Binding Documentos}" Width="60" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Border>
+      <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Cartao}">
+        <StackPanel>
+          <TextBlock Text="Resumo por responsável" Style="{StaticResource Secao}" />
+          <DataGrid x:Name="GradeResponsaveis" MaxHeight="300">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Responsável" Binding="{Binding Responsavel}" Width="*" />
+              <DataGridTextColumn Header="Pendentes" Binding="{Binding Pendentes}" Width="80" />
+              <DataGridTextColumn Header="Atrasadas" Binding="{Binding Atrasadas}" Width="80" />
+              <DataGridTextColumn Header="Semana" Binding="{Binding Semana}" Width="70" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <TextBlock Text="Atividades recentes" Style="{StaticResource Secao}" />
+        <ItemsControl x:Name="ListaAtividades" ItemTemplate="{StaticResource ItemAtividade}" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

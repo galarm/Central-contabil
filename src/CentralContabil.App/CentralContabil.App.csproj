@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Aplicativo de Windows (WPF) usado pelos funcionários. Conversa só com o servidor central. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CentralContabil.App</RootNamespace>
+    <AssemblyName>CentralContabil</AssemblyName>
+    <AssemblyTitle>Central Contábil</AssemblyTitle>
+    <Product>Central Contábil</Product>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CentralContabil.Dominio\CentralContabil.Dominio.csproj" />
+  </ItemGroup>
+</Project>

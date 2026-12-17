@@ -1,0 +1,85 @@
+<UserControl x:Class="CentralContabil.App.Paginas.DocumentoPagina"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <Grid>
+      <StackPanel>
+        <TextBlock x:Name="Nome" Style="{StaticResource Titulo}" />
+        <TextBlock x:Name="Resumo" Style="{StaticResource Subtitulo}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+        <Button x:Name="BotaoEmpresa" Content="Abrir empresa" Style="{StaticResource BotaoSecundario}" Click="Empresa_Click" />
+        <Button x:Name="BotaoBaixar" Content="Baixar arquivo" Click="Baixar_Click" Margin="0" />
+      </StackPanel>
+    </Grid>
+
+    <Border x:Name="AvisoSeguranca" Style="{StaticResource Mensagem}" Background="{StaticResource PerigoFundo}" Visibility="Collapsed">
+      <TextBlock x:Name="AvisoSegurancaTexto" Foreground="{StaticResource Perigo}" TextWrapping="Wrap" />
+    </Border>
+    <Border x:Name="AvisoDuplicado" Style="{StaticResource Mensagem}" Background="{StaticResource AlertaFundo}" Visibility="Collapsed">
+      <TextBlock x:Name="AvisoDuplicadoTexto" Foreground="{StaticResource Alerta}" TextWrapping="Wrap" />
+    </Border>
+
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Cartao}">
+        <StackPanel>
+          <TextBlock Text="Informações" Style="{StaticResource Secao}" />
+          <TextBlock x:Name="Info" LineHeight="22" TextWrapping="Wrap" />
+          <Button x:Name="BotaoReverificar" Content="Verificar novamente com o antivírus" HorizontalAlignment="Left" Margin="0,12,0,0"
+                  Click="Reverificar_Click" Visibility="Collapsed" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Grid.Column="2">
+        <Border x:Name="CartaoTriagem" Style="{StaticResource Cartao}" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock Text="Triagem: identificar a empresa" Style="{StaticResource Secao}" />
+            <TextBlock Text="Empresa *" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="TriagemEmpresa" DisplayMemberPath="Value" SelectedValuePath="Key" />
+            <WrapPanel>
+              <StackPanel Width="220" Margin="0,0,12,0"><TextBlock Text="Tipo" Style="{StaticResource Rotulo}" /><ComboBox x:Name="TriagemTipo" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+              <StackPanel Width="120"><TextBlock Text="Competência" Style="{StaticResource Rotulo}" /><TextBox x:Name="TriagemCompetencia" ToolTip="AAAA-MM" /></StackPanel>
+            </WrapPanel>
+            <Button Content="Vincular à empresa" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Triar_Click" />
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="CartaoStatus" Style="{StaticResource Cartao}">
+          <StackPanel>
+            <TextBlock Text="Mudar status" Style="{StaticResource Secao}" />
+            <TextBlock x:Name="SemMudanca" Style="{StaticResource Suave}" FontStyle="Italic" TextWrapping="Wrap" Visibility="Collapsed" />
+            <StackPanel x:Name="FormStatus">
+              <TextBlock Text="Novo status" Style="{StaticResource Rotulo}" />
+              <ComboBox x:Name="NovoStatus" DisplayMemberPath="Texto" SelectedValuePath="Codigo" />
+              <TextBlock Text="Comentário (opcional)" Style="{StaticResource Rotulo}" />
+              <TextBox x:Name="Comentario" Height="56" AcceptsReturn="True" TextWrapping="Wrap" />
+              <Button Content="Atualizar status" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Status_Click" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Cartao}">
+          <Expander Header="Corrigir tipo, competência ou observação">
+            <StackPanel Margin="0,6,0,0">
+              <WrapPanel>
+                <StackPanel Width="220" Margin="0,0,12,0"><TextBlock Text="Tipo" Style="{StaticResource Rotulo}" /><ComboBox x:Name="EditTipo" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+                <StackPanel Width="120"><TextBlock Text="Competência" Style="{StaticResource Rotulo}" /><TextBox x:Name="EditCompetencia" ToolTip="AAAA-MM" /></StackPanel>
+              </WrapPanel>
+              <TextBlock Text="Observação" Style="{StaticResource Rotulo}" />
+              <TextBox x:Name="EditObservacao" Height="56" AcceptsReturn="True" TextWrapping="Wrap" />
+              <Button Content="Salvar" HorizontalAlignment="Left" Margin="0,12,0,0" Click="SalvarDados_Click" />
+            </StackPanel>
+          </Expander>
+        </Border>
+      </StackPanel>
+    </Grid>
+
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <TextBlock Text="Linha do tempo do documento" Style="{StaticResource Secao}" />
+        <ItemsControl x:Name="LinhaTempo" ItemTemplate="{StaticResource ItemAtividade}" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

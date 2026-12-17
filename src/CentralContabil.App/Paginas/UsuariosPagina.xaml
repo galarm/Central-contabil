@@ -1,0 +1,40 @@
+<UserControl x:Class="CentralContabil.App.Paginas.UsuariosPagina"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="Usuários" Style="{StaticResource Titulo}" />
+    <TextBlock Text="Administradores veem tudo; colaboradores veem só as empresas da carteira ou liberadas." Style="{StaticResource Subtitulo}" />
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <DataGrid x:Name="Grade" MinHeight="160">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="*" />
+            <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="*" />
+            <DataGridTextColumn Header="Perfil" Binding="{Binding PerfilTexto}" Width="120" />
+            <DataGridTextColumn Header="Situação" Binding="{Binding SituacaoTexto}" Width="90" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Text="Selecione um usuário para alterar:" Style="{StaticResource Rotulo}" Margin="0,12,0,4" />
+        <WrapPanel>
+          <StackPanel Width="160" Margin="0,0,12,0"><TextBlock Text="Perfil" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Perfil" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+          <CheckBox x:Name="Ativo" Content="Ativo" VerticalAlignment="Bottom" Margin="0,0,12,6" />
+          <Button Content="Salvar perfil e situação" VerticalAlignment="Bottom" Click="Alterar_Click" />
+          <StackPanel Width="170" Margin="12,0,12,0"><TextBlock Text="Nova senha" Style="{StaticResource Rotulo}" /><PasswordBox x:Name="NovaSenha" /></StackPanel>
+          <Button Content="Redefinir senha" Style="{StaticResource BotaoSecundario}" VerticalAlignment="Bottom" Click="Redefinir_Click" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <TextBlock Text="Novo usuário" Style="{StaticResource Secao}" />
+        <WrapPanel>
+          <StackPanel Width="200" Margin="0,0,12,0"><TextBlock Text="Nome *" Style="{StaticResource Rotulo}" /><TextBox x:Name="NovoNome" /></StackPanel>
+          <StackPanel Width="230" Margin="0,0,12,0"><TextBlock Text="E-mail *" Style="{StaticResource Rotulo}" /><TextBox x:Name="NovoEmail" /></StackPanel>
+          <StackPanel Width="150" Margin="0,0,12,0"><TextBlock Text="Perfil" Style="{StaticResource Rotulo}" /><ComboBox x:Name="NovoPerfil" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+          <StackPanel Width="180" Margin="0,0,12,0"><TextBlock Text="Senha inicial * (mín. 10)" Style="{StaticResource Rotulo}" /><PasswordBox x:Name="NovaSenhaInicial" /></StackPanel>
+        </WrapPanel>
+        <Button Content="Criar usuário" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Criar_Click" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

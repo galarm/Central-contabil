@@ -1,0 +1,19 @@
+<UserControl x:Class="CentralContabil.App.Paginas.AtividadesPagina"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="Registro de atividades" Style="{StaticResource Titulo}" />
+    <TextBlock x:Name="Descricao" Style="{StaticResource Subtitulo}" />
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <WrapPanel>
+          <StackPanel Width="240" Margin="0,0,12,0"><TextBlock Text="Buscar (texto ou pessoa)" Style="{StaticResource Rotulo}" /><TextBox x:Name="Busca" /></StackPanel>
+          <StackPanel Width="160" Margin="0,0,12,0"><TextBlock Text="Área" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Entidade" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+          <Button Content="Filtrar" VerticalAlignment="Bottom" Click="Filtrar_Click" />
+        </WrapPanel>
+        <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" Margin="0,12,0,10" />
+        <ItemsControl x:Name="Lista" ItemTemplate="{StaticResource ItemAtividade}" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

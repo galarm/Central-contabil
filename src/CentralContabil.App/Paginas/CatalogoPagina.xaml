@@ -1,0 +1,31 @@
+<UserControl x:Class="CentralContabil.App.Paginas.CatalogoPagina"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <Grid>
+      <StackPanel>
+        <TextBlock Text="Catálogo de obrigações" Style="{StaticResource Titulo}" />
+        <TextBlock Text="Regras usadas para gerar as obrigações mensais de cada empresa." Style="{StaticResource Subtitulo}" />
+      </StackPanel>
+      <Button Content="Nova regra" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Nova_Click" />
+    </Grid>
+    <Border Style="{StaticResource Mensagem}" Background="{StaticResource AlertaFundo}">
+      <TextBlock Foreground="{StaticResource Alerta}" TextWrapping="Wrap"
+                 Text="As regras de exemplo criadas pelo seed são só ilustrativas. Confira prazos e regimes com a legislação vigente antes de usar. Feriados ainda não são considerados nos vencimentos." />
+    </Border>
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <DataGrid x:Name="Grade" MinHeight="200" MouseDoubleClick="Grade_DoubleClick">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Obrigação" Binding="{Binding Nome}" Width="1.5*" />
+            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="90" />
+            <DataGridTextColumn Header="Regimes" Binding="{Binding Regimes}" Width="2*" />
+            <DataGridTextColumn Header="Vencimento" Binding="{Binding Vencimento}" Width="1.6*" />
+            <DataGridTextColumn Header="Validade" Binding="{Binding Validade}" Width="1.2*" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Text="Dê dois cliques numa regra para editar." Style="{StaticResource Suave}" Margin="0,6,0,0" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

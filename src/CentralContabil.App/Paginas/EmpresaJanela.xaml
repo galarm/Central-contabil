@@ -1,0 +1,34 @@
+<Window x:Class="CentralContabil.App.Paginas.EmpresaJanela"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Empresa" Width="640" SizeToContent="Height" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource Fundo}">
+  <StackPanel Margin="22">
+    <TextBlock x:Name="Cabecalho" Style="{StaticResource Titulo}" Margin="0,0,0,10" />
+    <TextBlock Text="Razão social *" Style="{StaticResource Rotulo}" />
+    <TextBox x:Name="Razao" />
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Text="Nome fantasia" Style="{StaticResource Rotulo}" /><TextBox x:Name="Fantasia" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Text="CNPJ * (numérico ou alfanumérico)" Style="{StaticResource Rotulo}" /><TextBox x:Name="CnpjCampo" MaxLength="18" /></StackPanel>
+    </Grid>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Text="Código no Domínio" Style="{StaticResource Rotulo}" /><TextBox x:Name="CampoDominio" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Text="Situação" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Situacao" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+    </Grid>
+    <StackPanel x:Name="PainelRegime">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <StackPanel><TextBlock Text="Regime tributário *" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Regime" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+        <StackPanel Grid.Column="2"><TextBlock Text="Em vigor desde *" Style="{StaticResource Rotulo}" /><DatePicker x:Name="Inicio" /></StackPanel>
+      </Grid>
+    </StackPanel>
+    <TextBlock Text="Observações" Style="{StaticResource Rotulo}" />
+    <TextBox x:Name="Observacoes" Height="70" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+      <Button Content="Salvar" Click="Salvar_Click" IsDefault="True" />
+      <Button Content="Cancelar" Style="{StaticResource BotaoSecundario}" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

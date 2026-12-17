@@ -1,0 +1,39 @@
+<UserControl x:Class="CentralContabil.App.Paginas.DocumentosPagina"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <Grid>
+      <StackPanel>
+        <TextBlock x:Name="Cabecalho" Text="Documentos" Style="{StaticResource Titulo}" />
+        <TextBlock x:Name="Descricao" Text="Pesquise por empresa, competência, tipo, status e nome do arquivo." Style="{StaticResource Subtitulo}" />
+      </StackPanel>
+      <Button Content="Enviar documento" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Enviar_Click" />
+    </Grid>
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <WrapPanel x:Name="Filtros">
+          <StackPanel Margin="0,0,12,0" Width="180"><TextBlock Text="Nome do arquivo" Style="{StaticResource Rotulo}" /><TextBox x:Name="Nome" /></StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="230"><TextBlock Text="Empresa" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Empresa" DisplayMemberPath="Value" SelectedValuePath="Key" /></StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="100"><TextBlock Text="Competência" Style="{StaticResource Rotulo}" /><TextBox x:Name="Competencia" ToolTip="AAAA-MM, ex.: 2026-11" /></StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="180"><TextBlock Text="Tipo" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Tipo" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+          <StackPanel Margin="0,0,12,0" Width="190"><TextBlock Text="Status" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Status" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+          <Button Content="Pesquisar" VerticalAlignment="Bottom" Click="Pesquisar_Click" />
+        </WrapPanel>
+        <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" Margin="0,12,0,6" />
+        <DataGrid x:Name="Grade" MouseDoubleClick="Grade_DoubleClick" MinHeight="200">
+          <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="Background" Value="{Binding Fundo}" /></Style></DataGrid.RowStyle>
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Arquivo" Binding="{Binding Nome}" Width="2*" />
+            <DataGridTextColumn Header="Empresa" Binding="{Binding Empresa}" Width="2*" />
+            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="*" />
+            <DataGridTextColumn Header="Comp." Binding="{Binding Competencia}" Width="70" />
+            <DataGridTextColumn Header="Canal" Binding="{Binding Canal}" Width="90" />
+            <DataGridTextColumn Header="Recebido" Binding="{Binding Recebido}" Width="1.5*" />
+            <DataGridTextColumn Header="Situação" Binding="{Binding Status}" Width="1.6*" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Text="Dê dois cliques num documento para abrir." Style="{StaticResource Suave}" Margin="0,6,0,0" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

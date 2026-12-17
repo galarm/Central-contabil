@@ -1,0 +1,36 @@
+<Window x:Class="CentralContabil.App.Paginas.RegraJanela"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Regra de obrigação" Width="640" SizeToContent="Height" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource Fundo}">
+  <StackPanel Margin="22">
+    <TextBlock x:Name="Cabecalho" Style="{StaticResource Titulo}" Margin="0,0,0,10" />
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Text="Nome *" Style="{StaticResource Rotulo}" /><TextBox x:Name="Nome" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Text="Tipo *" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Tipo" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+    </Grid>
+    <TextBlock Text="Regimes a que se aplica *" Style="{StaticResource Rotulo}" />
+    <WrapPanel x:Name="PainelRegimes" />
+    <Grid Margin="0,4,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition Width="1.6*" /></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Text="Dia do vencimento *" Style="{StaticResource Rotulo}" /><TextBox x:Name="Dia" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Text="Meses após a comp. *" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Meses" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+      <StackPanel Grid.Column="4"><TextBlock Text="Fim de semana" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Ajuste" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+    </Grid>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Text="Vale a partir de (AAAA-MM) *" Style="{StaticResource Rotulo}" /><TextBox x:Name="Inicio" /></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Text="Vale até (AAAA-MM)" Style="{StaticResource Rotulo}" /><TextBox x:Name="Fim" /></StackPanel>
+      <CheckBox Grid.Column="4" x:Name="Ativa" Content="Ativa" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+    </Grid>
+    <TextBlock Text="Descrição / base legal" Style="{StaticResource Rotulo}" />
+    <TextBox x:Name="Descricao" Height="60" AcceptsReturn="True" TextWrapping="Wrap" />
+    <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" Margin="0,8,0,0"
+               Text="Quando a regra mudar (ex.: novo prazo a partir de uma data), preencha &quot;Vale até&quot; nesta e crie uma nova regra a partir da competência seguinte. Assim o histórico continua correto." />
+    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+      <Button Content="Salvar regra" Click="Salvar_Click" IsDefault="True" />
+      <Button Content="Cancelar" Style="{StaticResource BotaoSecundario}" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

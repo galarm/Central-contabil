@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Servidor central: guarda o banco, os arquivos e as regras de acesso. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CentralContabil.Servidor</RootNamespace>
+    <AssemblyName>CentralContabil.Servidor</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CentralContabil.Dominio\CentralContabil.Dominio.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Migrações versionadas, embutidas no programa. -->
+    <EmbeddedResource Include="Banco\Migracoes\*.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CentralContabil.Testes" />
+  </ItemGroup>
+</Project>
