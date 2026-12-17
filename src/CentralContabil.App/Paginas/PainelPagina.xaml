@@ -4,10 +4,10 @@
   <UserControl.Resources>
     <Style x:Key="Numero" TargetType="Border">
       <Setter Property="Background" Value="{StaticResource FundoCartao}" />
-      <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
-      <Setter Property="BorderThickness" Value="1,1,1,4" />
-      <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Padding" Value="16,12" />
+      <Setter Property="BorderBrush" Value="{StaticResource Borda}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="16,14" />
       <Setter Property="Margin" Value="0,0,12,14" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
@@ -26,16 +26,52 @@
 
     <UniformGrid Columns="4">
       <Border Style="{StaticResource Numero}" x:Name="CartaoAtrasadas" MouseLeftButtonUp="IrObrigacoes">
-        <StackPanel><TextBlock x:Name="NAtrasadas" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Texto}" /><TextBlock Text="obrigações atrasadas" Style="{StaticResource Suave}" /></StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <Border x:Name="CartaoAtrasadasIcone" Width="42" Height="42" CornerRadius="12" Background="{StaticResource CartaoClaro}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Icone}" Text="&#xE7BA;" FontSize="18" HorizontalAlignment="Center" Foreground="{StaticResource Teal}" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="NAtrasadas" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Texto}" />
+            <TextBlock Text="obrigações atrasadas" Style="{StaticResource Suave}" />
+          </StackPanel>
+        </Grid>
       </Border>
       <Border Style="{StaticResource Numero}" x:Name="CartaoSemana" MouseLeftButtonUp="IrObrigacoes">
-        <StackPanel><TextBlock x:Name="NSemana" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Texto}" /><TextBlock Text="vencem nos próximos 7 dias" Style="{StaticResource Suave}" /></StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <Border x:Name="CartaoSemanaIcone" Width="42" Height="42" CornerRadius="12" Background="{StaticResource CartaoClaro}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Icone}" Text="&#xE787;" FontSize="18" HorizontalAlignment="Center" Foreground="{StaticResource Teal}" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="NSemana" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Texto}" />
+            <TextBlock Text="vencem nos próximos 7 dias" Style="{StaticResource Suave}" />
+          </StackPanel>
+        </Grid>
       </Border>
       <Border Style="{StaticResource Numero}" x:Name="CartaoTriagem" MouseLeftButtonUp="IrTriagem">
-        <StackPanel><TextBlock x:Name="NTriagem" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Texto}" /><TextBlock Text="documentos aguardando triagem" Style="{StaticResource Suave}" /></StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <Border x:Name="CartaoTriagemIcone" Width="42" Height="42" CornerRadius="12" Background="{StaticResource CartaoClaro}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Icone}" Text="&#xE71C;" FontSize="18" HorizontalAlignment="Center" Foreground="{StaticResource Teal}" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="NTriagem" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Texto}" />
+            <TextBlock Text="aguardando triagem" Style="{StaticResource Suave}" />
+          </StackPanel>
+        </Grid>
       </Border>
       <Border Style="{StaticResource Numero}" x:Name="CartaoProblemas" MouseLeftButtonUp="IrDocumentos">
-        <StackPanel><TextBlock x:Name="NProblemas" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Texto}" /><TextBlock Text="documentos com problema / pendentes" Style="{StaticResource Suave}" /></StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <Border x:Name="CartaoProblemasIcone" Width="42" Height="42" CornerRadius="12" Background="{StaticResource CartaoClaro}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Icone}" Text="&#xE783;" FontSize="18" HorizontalAlignment="Center" Foreground="{StaticResource Teal}" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="NProblemas" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Texto}" />
+            <TextBlock Text="documentos com problema" Style="{StaticResource Suave}" />
+          </StackPanel>
+        </Grid>
       </Border>
     </UniformGrid>
 
@@ -79,6 +115,7 @@
       <Border Grid.Row="1" Style="{StaticResource Cartao}">
         <StackPanel>
           <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Documentos recentes" Style="{StaticResource Secao}" Margin="0" /></Border>
+          <TextBlock x:Name="VazioRecentes" Text="Nenhum documento recebido ainda." Style="{StaticResource Suave}" FontStyle="Italic" />
           <DataGrid x:Name="GradeRecentes" MaxHeight="300" MouseDoubleClick="Documento_DoubleClick">
             <DataGrid.Columns>
               <DataGridTextColumn Header="ARQUIVO" Binding="{Binding Nome}" Width="*" />
@@ -105,6 +142,7 @@
       <Border Grid.Row="2" Style="{StaticResource Cartao}">
         <StackPanel>
           <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Empresas com pendências" Style="{StaticResource Secao}" Margin="0" /></Border>
+          <TextBlock x:Name="VazioPendencias" Text="Nenhuma empresa com pendência. 👍" Style="{StaticResource Suave}" FontStyle="Italic" />
           <DataGrid x:Name="GradePendencias" MaxHeight="300" MouseDoubleClick="Empresa_DoubleClick">
             <DataGrid.Columns>
               <DataGridTextColumn Header="EMPRESA" Binding="{Binding RazaoSocial}" Width="*" />
@@ -118,6 +156,7 @@
       <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Cartao}">
         <StackPanel>
           <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Resumo por responsável" Style="{StaticResource Secao}" Margin="0" /></Border>
+          <TextBlock x:Name="VazioResponsaveis" Text="Nenhuma obrigação gerada ainda. Gere em Obrigações." Style="{StaticResource Suave}" FontStyle="Italic" />
           <DataGrid x:Name="GradeResponsaveis" MaxHeight="300">
             <DataGrid.Columns>
               <DataGridTextColumn Header="RESPONSÁVEL" Binding="{Binding Responsavel}" Width="*" />

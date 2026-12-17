@@ -21,24 +21,41 @@ public partial class PainelPagina : UserControl, IPagina
         NSemana.Text = p.Semana.ToString();
         NTriagem.Text = p.Triagem.ToString();
         NProblemas.Text = p.Problemas.ToString();
-        CartaoAtrasadas.BorderBrush = (System.Windows.Media.Brush)FindResource(p.Atrasadas > 0 ? "Perigo" : "Teal");
-        CartaoProblemas.BorderBrush = (System.Windows.Media.Brush)FindResource(p.Problemas > 0 ? "Perigo" : "Teal");
-        CartaoTriagem.BorderBrush = (System.Windows.Media.Brush)FindResource(p.Triagem > 0 ? "Alerta" : "Teal");
-        CartaoSemana.BorderBrush = (System.Windows.Media.Brush)FindResource(p.Semana > 0 ? "Alerta" : "Teal");
+        Destacar(CartaoAtrasadasIcone, p.Atrasadas > 0, "Perigo", "PerigoFundo");
+        Destacar(CartaoSemanaIcone, p.Semana > 0, "Alerta", "AlertaFundo");
+        Destacar(CartaoTriagemIcone, p.Triagem > 0, "Alerta", "AlertaFundo");
+        Destacar(CartaoProblemasIcone, p.Problemas > 0, "Perigo", "PerigoFundo");
 
         AvisoSemResponsavel.Visibility = p.EmpresasSemResponsavel > 0 ? Visibility.Visible : Visibility.Collapsed;
         TextoSemResponsavel.Text = $"{p.EmpresasSemResponsavel} empresa(s) ativa(s) sem responsável na carteira. Use Administração → Distribuição da carteira para atribuir.";
 
+        Vazio(GradeRecentes, VazioRecentes, p.Recentes.Count);
+        Vazio(GradePendencias, VazioPendencias, p.ComPendencia.Count);
+        Vazio(GradeResponsaveis, VazioResponsaveis, p.PorResponsavel.Count);
+        Vazio(GradeAtrasadas, VazioAtrasadas, p.ListaAtrasadas.Count);
+        Vazio(GradeSemana, VazioSemana, p.ListaSemana.Count);
+        Vazio(GradeTriagem, VazioTriagem, p.TriagemEProblemas.Count);
         GradeAtrasadas.ItemsSource = p.ListaAtrasadas.Select(o => new LinhaObrigacao(o)).ToList();
-        VazioAtrasadas.Visibility = p.ListaAtrasadas.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         GradeSemana.ItemsSource = p.ListaSemana.Select(o => new LinhaObrigacao(o)).ToList();
-        VazioSemana.Visibility = p.ListaSemana.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         GradeRecentes.ItemsSource = p.Recentes.Select(d => new LinhaDocumento(d)).ToList();
         GradeTriagem.ItemsSource = p.TriagemEProblemas.Select(d => new LinhaDocumento(d)).ToList();
-        VazioTriagem.Visibility = p.TriagemEProblemas.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         GradePendencias.ItemsSource = p.ComPendencia;
         GradeResponsaveis.ItemsSource = p.PorResponsavel;
         ListaAtividades.ItemsSource = Ui.Atividades(p.Atividades);
+    }
+
+    /// <summary>Tabela vazia some e no lugar aparece a frase explicando.</summary>
+    private static void Vazio(DataGrid grade, TextBlock mensagem, int quantidade)
+    {
+        grade.Visibility = quantidade > 0 ? Visibility.Visible : Visibility.Collapsed;
+        mensagem.Visibility = quantidade > 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>Ícone do cartão fica colorido quando há algo pedindo atenção.</summary>
+    private void Destacar(Border icone, bool atencao, string cor, string fundo)
+    {
+        icone.Background = (System.Windows.Media.Brush)FindResource(atencao ? fundo : "CartaoClaro");
+        ((TextBlock)icone.Child).Foreground = (System.Windows.Media.Brush)FindResource(atencao ? cor : "Teal");
     }
 
     private void Enviar_Click(object sender, RoutedEventArgs e) => PrincipalJanela.Atual.Ir(new EnviarDocumentoPagina(null));

@@ -19,7 +19,7 @@ public static class Seed
         var senha = Exigir("ADMIN_SENHA");
         if (Senha.Problema(senha) is { } prob) throw new InvalidOperationException($"ADMIN_SENHA: {prob}");
         // Nome de pessoa (fictício) para o rodapé do aplicativo mostrar nome e perfil diferentes.
-        var nomeAdmin = amb.Valores.TryGetValue("ADMIN_NOME", out var n) && n != "" && n != "Administrador" ? n : "Ana Souza";
+        var nomeAdmin = amb.Valores.TryGetValue("ADMIN_NOME", out var n) && n != "" && n != "Administrador" ? n : "Tony";
 
         await using var c = await bd.AbrirAsync();
         var adminId = await c.EscalarAsync<Guid?>("SELECT id FROM usuarios WHERE email = @email", new { email });
@@ -31,12 +31,12 @@ public static class Seed
         }
         else
         {
-            // Admin criado antes com o nome genérico "Administrador": passa a usar o nome de pessoa.
-            if (await c.ExecutarAsync("UPDATE usuarios SET nome = @n, atualizado_em = now() WHERE id = @id AND nome = 'Administrador'",
+            // Admin criado antes com um nome genérico: passa a usar o nome do .env (ou "Tony").
+            if (await c.ExecutarAsync("UPDATE usuarios SET nome = @n, atualizado_em = now() WHERE id = @id AND nome IN ('Administrador', 'Ana Souza') AND nome <> @n",
                     new { n = nomeAdmin, id = adminId.Value }) > 0)
             {
                 await Registro.GravarAsync(c, null, new("usuario.alterado", "usuario", $"Nome do administrador alterado para {nomeAdmin} (seed).",
-                    adminId.Value.ToString(), Antes: new Dictionary<string, object?> { ["nome"] = "Administrador" },
+                    adminId.Value.ToString(), Antes: new Dictionary<string, object?> { ["nome"] = "nome anterior (genérico)" },
                     Depois: new Dictionary<string, object?> { ["nome"] = nomeAdmin }));
                 log($"✔ Nome do administrador atualizado para {nomeAdmin}.");
             }
