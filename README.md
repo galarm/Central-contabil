@@ -40,7 +40,15 @@ O `.env` tem senhas: **nunca** mande esse arquivo para ninguém nem para o Git (
 
 ---
 
-## 3. Ordem dos `.bat` na primeira vez
+## 3. Pasta ligada ao GitHub
+
+A pasta do projeto no PC do servidor é uma cópia do repositório
+[galarm/Central-contabil](https://github.com/galarm/Central-contabil) (branch `etapa-1`).
+Na primeira vez, `ligar-ao-github.bat` liga uma pasta que já existia ao GitHub sem alterar os arquivos
+(o histórico antigo vira `.git-antigo`, nada é apagado). Depois, cada atualização chega com
+`atualizar-do-github.bat`.
+
+## 3.1 Ordem dos `.bat` na primeira vez
 
 Dê dois cliques, nesta ordem, e espere cada um terminar:
 
@@ -62,6 +70,7 @@ Cada `.bat` escreve o que aconteceu em `logs\` (por exemplo `logs\preparar-banco
 
 | Arquivo | Quando usar |
 |---|---|
+| `atualizar-do-github.bat` | Baixa a versão mais nova do GitHub, roda os testes e, se passarem, compila e abre |
 | `atualizar-e-abrir.bat` | Depois de qualquer atualização: fecha tudo, compila, liga o servidor e abre o aplicativo |
 | `iniciar-servidor.bat` | Liga só o servidor (janela minimizada; fechar a janela desliga) |
 | `iniciar-aplicativo.bat` | Abre só o aplicativo neste PC |
