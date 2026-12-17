@@ -14,10 +14,14 @@ if exist .env for /f "usebackq eol=# tokens=1,* delims==" %%a in (".env") do if 
 for %%i in ("%CALC_DIR%") do set "CALC_DIR=%%~fi"
 echo Pasta da calculadora: %CALC_DIR%>> "%LOG%"
 
-echo [1/5] Conferindo o Java 25...
-where java >nul 2>&1 || (echo JAVA_AUSENTE>> "%LOG%" & echo O Java não foi encontrado. Instale o Temurin 25 ^(adoptium.net^) marcando "Add to PATH" e "Set JAVA_HOME". & pause & exit /b 1)
-powershell -NoProfile -Command "$l = (& java -XshowSettings:properties -version 2>&1 | Out-String); if ($l -match 'java\.specification\.version = ([\d.]+)') { $p = $Matches[1].Split('.'); $v = [int]$p[0]; if ($v -eq 1 -and $p.Length -gt 1) { $v = [int]$p[1] }; Write-Host ('Java encontrado: ' + $v); if ($v -lt 25) { exit 1 } } else { exit 1 }" >> "%LOG%" 2>&1 || (echo JAVA_ANTIGO>> "%LOG%" & echo O Java deste PC é antigo. A calculadora precisa do Java 25: instale o Temurin 25 e abra este arquivo de novo. & pause & exit /b 1)
-if "%JAVA_HOME%"=="" (echo JAVA_HOME_AUSENTE>> "%LOG%" & echo Falta a variável JAVA_HOME. Reinstale o Temurin 25 marcando "Set JAVA_HOME variable". & pause & exit /b 1)
+echo [1/5] Procurando o Java 25...
+set "JDK="
+for /f "usebackq delims=" %%j in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0ferramentas\achar-java25.ps1" 2^>^> "%LOG%"`) do set "JDK=%%j"
+if not defined JDK (echo JAVA_25_AUSENTE>> "%LOG%" & echo Não achei o Java 25 neste PC. Instale o Temurin 25 ^(adoptium.net^), arquivo .msi para Windows x64. & pause & exit /b 1)
+echo Java 25 em: %JDK%>> "%LOG%"
+rem Usa este Java só nesta janela, mesmo que o PATH aponte para um Java antigo.
+set "JAVA_HOME=%JDK%"
+set "PATH=%JDK%\bin;%PATH%"
 
 echo [2/5] Configurando o endereço da calculadora no .env (se ainda não estiver)...
 if exist .env findstr /b /c:"CALCULADORA_URL=" .env >nul 2>&1 || (
