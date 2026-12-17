@@ -1,7 +1,13 @@
 @echo off
 chcp 65001 >nul
 setlocal
-cd /d "%~dp0"
+rem O git pull pode trocar este próprio arquivo enquanto ele roda; por isso ele roda de uma cópia temporária.
+if /i not "%~1"=="--copia" (
+  copy /y "%~f0" "%TEMP%\central-atualizar-do-github.bat" >nul
+  "%TEMP%\central-atualizar-do-github.bat" --copia "%~dp0."
+  exit /b
+)
+cd /d "%~2"
 if not exist logs mkdir logs
 set LOG=logs\atualizar-do-github.log
 echo ==== Atualizar do GitHub (%date% %time%) ==== > %LOG%
