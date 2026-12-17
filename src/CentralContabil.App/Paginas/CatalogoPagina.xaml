@@ -17,11 +17,11 @@
       <StackPanel>
         <DataGrid x:Name="Grade" MinHeight="200" MouseDoubleClick="Grade_DoubleClick">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="Obrigação" Binding="{Binding Nome}" Width="1.5*" />
-            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="90" />
-            <DataGridTextColumn Header="Regimes" Binding="{Binding Regimes}" Width="2*" />
-            <DataGridTextColumn Header="Vencimento" Binding="{Binding Vencimento}" Width="1.6*" />
-            <DataGridTextColumn Header="Validade" Binding="{Binding Validade}" Width="1.2*" />
+            <DataGridTextColumn Header="OBRIGAÇÃO" Binding="{Binding Nome}" Width="1.5*" />
+            <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="90" />
+            <DataGridTextColumn Header="REGIMES" Binding="{Binding Regimes}" Width="2*" />
+            <DataGridTextColumn Header="VENCIMENTO" Binding="{Binding Vencimento}" Width="1.6*" />
+            <DataGridTextColumn Header="VALIDADE" Binding="{Binding Validade}" Width="1.2*" />
           </DataGrid.Columns>
         </DataGrid>
         <TextBlock Text="Dê dois cliques numa regra para editar." Style="{StaticResource Suave}" Margin="0,6,0,0" />

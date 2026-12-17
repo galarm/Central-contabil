@@ -6,7 +6,7 @@
     <TextBlock x:Name="Quem" Style="{StaticResource Subtitulo}" />
     <Border Style="{StaticResource Cartao}" MaxWidth="460" HorizontalAlignment="Left">
       <StackPanel Width="400">
-        <TextBlock Text="Trocar senha" Style="{StaticResource Secao}" />
+        <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Trocar senha" Style="{StaticResource Secao}" Margin="0" /></Border>
         <TextBlock Text="Senha atual" Style="{StaticResource Rotulo}" />
         <PasswordBox x:Name="Atual" />
         <TextBlock Text="Nova senha (mín. 10 caracteres)" Style="{StaticResource Rotulo}" />

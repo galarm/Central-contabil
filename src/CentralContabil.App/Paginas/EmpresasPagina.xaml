@@ -16,17 +16,19 @@
           <StackPanel Margin="0,0,12,0" Width="170"><TextBlock Text="Regime atual" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Regime" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
           <StackPanel Margin="0,0,12,0" Width="130"><TextBlock Text="Situação" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Situacao" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
           <StackPanel x:Name="PainelResponsavel" Margin="0,0,12,0" Width="180"><TextBlock Text="Responsável" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Responsavel" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
+          <CheckBox x:Name="MinhaCarteira" Content="Minha carteira" VerticalAlignment="Bottom" Margin="0,0,16,8"
+                    ToolTip="Só as empresas em que você é responsável" Click="Filtrar_Click" />
           <Button Content="Filtrar" VerticalAlignment="Bottom" Click="Filtrar_Click" />
         </WrapPanel>
         <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" Margin="0,12,0,6" />
         <DataGrid x:Name="Grade" MouseDoubleClick="Grade_DoubleClick" MinHeight="200">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="Razão social" Binding="{Binding RazaoSocial}" Width="2*" />
+            <DataGridTextColumn Header="RAZÃO SOCIAL" Binding="{Binding RazaoSocial}" Width="2*" />
             <DataGridTextColumn Header="CNPJ" Binding="{Binding Cnpj}" Width="150" />
-            <DataGridTextColumn Header="Regime atual" Binding="{Binding Regime}" Width="130" />
-            <DataGridTextColumn Header="Domínio" Binding="{Binding Dominio_}" Width="75" />
-            <DataGridTextColumn Header="Situação" Binding="{Binding Situacao}" Width="90" />
-            <DataGridTextColumn Header="Responsáveis" Binding="{Binding Responsaveis}" Width="*" />
+            <DataGridTextColumn Header="REGIME ATUAL" Binding="{Binding Regime}" Width="130" />
+            <DataGridTextColumn Header="DOMÍNIO" Binding="{Binding Dominio_}" Width="75" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="90" />
+            <DataGridTextColumn Header="RESPONSÁVEIS" Binding="{Binding Responsaveis}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
         <TextBlock Text="Dê dois cliques numa empresa para abrir." Style="{StaticResource Suave}" Margin="0,6,0,0" />

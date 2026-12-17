@@ -1,56 +1,113 @@
 <Window x:Class="CentralContabil.App.PrincipalJanela"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Central Contábil" Width="1360" Height="860" MinWidth="1000" MinHeight="600"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}">
+        Title="Central Contábil" Width="1380" Height="880" MinWidth="1060" MinHeight="620"
+        WindowStartupLocation="CenterScreen">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="230" />
+      <ColumnDefinition Width="248" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
-    <!-- Menu lateral -->
-    <DockPanel Background="{StaticResource Navy}">
-      <StackPanel DockPanel.Dock="Top" Margin="12,18,12,0">
-        <TextBlock Text="Central Contábil" Foreground="White" FontWeight="Bold" FontSize="17" Margin="10,0,0,0" />
-        <TextBlock Text="uso interno" Foreground="{StaticResource Mint}" FontSize="12" Margin="10,0,0,10" />
-        <Button Style="{StaticResource BotaoMenu}" Content="Painel" Click="Menu_Click" Tag="painel" />
-        <TextBlock Text="CADASTRO" Style="{StaticResource GrupoMenu}" />
-        <Button Style="{StaticResource BotaoMenu}" Content="Empresas" Click="Menu_Click" Tag="empresas" />
-        <Button x:Name="MenuCarteira" Style="{StaticResource BotaoMenu}" Content="Carteira" Click="Menu_Click" Tag="carteira" />
-        <TextBlock Text="DOCUMENTOS" Style="{StaticResource GrupoMenu}" />
-        <Button Style="{StaticResource BotaoMenu}" Content="Documentos" Click="Menu_Click" Tag="documentos" />
-        <Button Style="{StaticResource BotaoMenu}" Content="Enviar documento" Click="Menu_Click" Tag="enviar" />
-        <Button Style="{StaticResource BotaoMenu}" Content="Triagem" Click="Menu_Click" Tag="triagem" />
-        <TextBlock Text="ROTINA" Style="{StaticResource GrupoMenu}" />
-        <Button Style="{StaticResource BotaoMenu}" Content="Obrigações" Click="Menu_Click" Tag="obrigacoes" />
-        <StackPanel x:Name="MenuAdmin">
-          <TextBlock Text="ADMINISTRAÇÃO" Style="{StaticResource GrupoMenu}" />
-          <Button Style="{StaticResource BotaoMenu}" Content="Catálogo de obrigações" Click="Menu_Click" Tag="catalogo" />
-          <Button Style="{StaticResource BotaoMenu}" Content="Usuários" Click="Menu_Click" Tag="usuarios" />
+    <!-- ============================================================ menu lateral -->
+    <Border Background="{StaticResource FundoMenu}" BorderBrush="{StaticResource Borda}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="14,22,14,16">
+        <!-- Marca -->
+        <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,0,0,22">
+          <Border Width="64" Height="64" CornerRadius="18" HorizontalAlignment="Center">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="{StaticResource CorTeal}" Offset="0" />
+                <GradientStop Color="{StaticResource CorSlate}" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock Text="CC" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Mint}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="Central Contábil" FontSize="18" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,10,0,0" />
+          <TextBlock Text="uso interno do escritório" FontSize="11.5" Foreground="{StaticResource Mint}" HorizontalAlignment="Center" />
         </StackPanel>
-        <TextBlock Text="HISTÓRICO" Style="{StaticResource GrupoMenu}" />
-        <Button Style="{StaticResource BotaoMenu}" Content="Registro de atividades" Click="Menu_Click" Tag="atividades" />
-      </StackPanel>
-      <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Slate}" BorderThickness="0,1,0,0" Margin="12,0,12,14" Padding="10,10,0,0"
-              VerticalAlignment="Bottom">
-        <StackPanel>
-          <TextBlock x:Name="NomeUsuario" Foreground="White" FontWeight="SemiBold" />
-          <TextBlock x:Name="PerfilUsuario" Foreground="#B9C7D3" FontSize="12.5" />
-          <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-            <Button Style="{StaticResource BotaoMenu}" Foreground="{StaticResource Mint}" Content="Minha conta" Click="Menu_Click" Tag="conta" />
-            <Button Style="{StaticResource BotaoMenu}" Foreground="{StaticResource Mint}" Content="Sair" Click="Sair_Click" />
+
+        <!-- Rodapé: quem está logado + botões redondos -->
+        <StackPanel DockPanel.Dock="Bottom">
+          <Border Background="{StaticResource CartaoClaro}" CornerRadius="12" Padding="10" Margin="0,0,0,12">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+              <Border Width="38" Height="38" CornerRadius="19" Background="{StaticResource Teal}">
+                <TextBlock x:Name="Iniciais" FontWeight="Bold" Foreground="{StaticResource Navy}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="NomeUsuario" Foreground="White" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="PerfilUsuario" Foreground="{StaticResource TextoSuave}" FontSize="12" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Style="{StaticResource BotaoRedondo}" ToolTip="Minha conta (trocar senha)" Click="MinhaConta_Click" Margin="0,0,10,0">
+              <TextBlock Style="{StaticResource Icone}" Text="&#xE77B;" />
+            </Button>
+            <Button Style="{StaticResource BotaoRedondo}" ToolTip="Atualizar a tela" Click="Atualizar_Click" Margin="0,0,10,0">
+              <TextBlock Style="{StaticResource Icone}" Text="&#xE72C;" />
+            </Button>
+            <Button Style="{StaticResource BotaoRedondo}" ToolTip="Sair" Click="Sair_Click">
+              <TextBlock Style="{StaticResource Icone}" Text="&#xE7E8;" />
+            </Button>
           </StackPanel>
         </StackPanel>
-      </Border>
-      <Grid />
-    </DockPanel>
 
-    <!-- Conteúdo -->
+        <!-- Itens -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="Itens">
+            <Button x:Name="ItemPainel" Style="{StaticResource BotaoMenu}" CommandParameter="painel" Click="Menu_Click">
+              <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE80F;" Width="28" /><TextBlock Text="Painel" FontSize="14.5" /></DockPanel>
+            </Button>
+            <Button x:Name="ItemDocumentos" Style="{StaticResource BotaoMenu}" CommandParameter="documentos" Click="Menu_Click">
+              <DockPanel>
+                <TextBlock Style="{StaticResource Icone}" Text="&#xE8A5;" Width="28" />
+                <Border x:Name="ContadorTriagem" DockPanel.Dock="Right" Style="{StaticResource Etiqueta}" Visibility="Collapsed"
+                        ToolTip="Documentos aguardando triagem">
+                  <TextBlock x:Name="ContadorTriagemTexto" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource Navy}" />
+                </Border>
+                <TextBlock Text="Documentos" FontSize="14.5" />
+              </DockPanel>
+            </Button>
+            <Button x:Name="ItemObrigacoes" Style="{StaticResource BotaoMenu}" CommandParameter="obrigacoes" Click="Menu_Click">
+              <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE787;" Width="28" /><TextBlock Text="Obrigações" FontSize="14.5" /></DockPanel>
+            </Button>
+            <Button x:Name="ItemEmpresas" Style="{StaticResource BotaoMenu}" CommandParameter="empresas" Click="Menu_Click">
+              <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE825;" Width="28" /><TextBlock Text="Empresas" FontSize="14.5" /></DockPanel>
+            </Button>
+
+            <StackPanel x:Name="MenuAdmin">
+              <TextBlock Text="ADMINISTRAÇÃO" Foreground="{StaticResource TextoFraco}" FontSize="11" FontWeight="SemiBold" Margin="14,22,0,6" />
+              <Button x:Name="ItemUsuarios" Style="{StaticResource BotaoMenu}" CommandParameter="usuarios" Click="Menu_Click">
+                <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE716;" Width="28" /><TextBlock Text="Usuários" /></DockPanel>
+              </Button>
+              <Button x:Name="ItemDistribuicao" Style="{StaticResource BotaoMenu}" CommandParameter="distribuicao" Click="Menu_Click">
+                <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE8B7;" Width="28" /><TextBlock Text="Distribuição da carteira" /></DockPanel>
+              </Button>
+              <Button x:Name="ItemCatalogo" Style="{StaticResource BotaoMenu}" CommandParameter="catalogo" Click="Menu_Click">
+                <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE8F1;" Width="28" /><TextBlock Text="Catálogo de obrigações" /></DockPanel>
+              </Button>
+              <Button x:Name="ItemAtividades" Style="{StaticResource BotaoMenu}" CommandParameter="atividades" Click="Menu_Click">
+                <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE81C;" Width="28" /><TextBlock Text="Registro de atividades" /></DockPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- ============================================================ conteúdo -->
     <ScrollViewer Grid.Column="1" x:Name="Rolagem" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Margin="28,22,28,40" MaxWidth="1300">
-        <Button x:Name="BotaoVoltar" Style="{StaticResource BotaoSecundario}" Content="← Voltar" HorizontalAlignment="Left"
-                Margin="0,0,0,12" Click="Voltar_Click" Visibility="Collapsed" />
+      <StackPanel Margin="32,26,32,40" MaxWidth="1320">
+        <Button x:Name="BotaoVoltar" Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left"
+                Margin="0,0,0,14" Click="Voltar_Click" Visibility="Collapsed">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource Icone}" Text="&#xE72B;" FontSize="12" Margin="0,0,8,0" />
+            <TextBlock Text="Voltar" />
+          </StackPanel>
+        </Button>
         <ContentControl x:Name="Conteudo" />
       </StackPanel>
     </ScrollViewer>

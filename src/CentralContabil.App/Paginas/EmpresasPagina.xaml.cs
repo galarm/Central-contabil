@@ -22,6 +22,8 @@ public partial class EmpresasPagina : UserControl, IPagina
         Regime.SelectedIndex = 0;
         Situacao.ItemsSource = Opcao.De(Rotulos.Situacoes, "Todas");
         Situacao.SelectedIndex = 0;
+        // Colaborador começa vendo só a carteira dele; o admin começa vendo todas.
+        MinhaCarteira.IsChecked = !admin;
     }
 
     public async Task CarregarAsync()
@@ -36,7 +38,8 @@ public partial class EmpresasPagina : UserControl, IPagina
         }
         _iniciado = true;
         var lista = await Sessao.Api.Get<List<EmpresaResumo>>("api/empresas",
-            ("busca", Busca.Text.Trim()), ("regime", Ui.Texto(Regime)), ("situacao", Ui.Texto(Situacao)), ("responsavel", Ui.Texto(Responsavel)));
+            ("busca", Busca.Text.Trim()), ("regime", Ui.Texto(Regime)), ("situacao", Ui.Texto(Situacao)), ("responsavel", MinhaCarteira.IsChecked == true ? Sessao.Usuario!.Id.ToString() : Ui.Texto(Responsavel)));
+        PainelResponsavel.IsEnabled = MinhaCarteira.IsChecked != true;
         Grade.ItemsSource = lista.Select(e => new LinhaEmpresa(e)).ToList();
         Contagem.Text = $"{lista.Count} empresa(s)";
     }

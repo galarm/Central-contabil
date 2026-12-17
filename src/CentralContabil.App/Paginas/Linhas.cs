@@ -23,9 +23,9 @@ public sealed class LinhaObrigacao(ObrigacaoDto o)
     public bool Pendente => o.Status == "pendente";
     public Brush Fundo => o.Situacao switch
     {
-        "atrasada" => new SolidColorBrush(Color.FromRgb(0xFB, 0xE9, 0xEA)),
-        "vence_em_breve" => new SolidColorBrush(Color.FromRgb(0xFF, 0xF3, 0xD6)),
-        _ => Brushes.White,
+        "atrasada" => new SolidColorBrush(Color.FromRgb(0x3A, 0x1E, 0x27)),
+        "vence_em_breve" => new SolidColorBrush(Color.FromRgb(0x35, 0x2E, 0x1D)),
+        _ => Brushes.Transparent,
     };
 }
 
@@ -41,8 +41,8 @@ public sealed class LinhaDocumento(DocumentoResumo d)
     public string Status => StatusDocumento.Rotulos.GetValueOrDefault(d.Status, d.Status) +
                             (d.Verificacao == "limpo" ? "" : $" · {Rotulos.De(Rotulos.Verificacoes, d.Verificacao)}");
     public Brush Fundo => d.Verificacao is "infectado" or "rejeitado" || d.Status is "com_problema" or "pendente_resolucao"
-        ? new SolidColorBrush(Color.FromRgb(0xFB, 0xE9, 0xEA))
-        : d.Status == "aguardando_identificacao" ? new SolidColorBrush(Color.FromRgb(0xFF, 0xF3, 0xD6)) : Brushes.White;
+        ? new SolidColorBrush(Color.FromRgb(0x3A, 0x1E, 0x27))
+        : d.Status == "aguardando_identificacao" ? new SolidColorBrush(Color.FromRgb(0x35, 0x2E, 0x1D)) : Brushes.Transparent;
 }
 
 public sealed class LinhaEmpresa(EmpresaResumo e)

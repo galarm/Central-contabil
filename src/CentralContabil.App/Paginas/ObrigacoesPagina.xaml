@@ -6,7 +6,7 @@
     <TextBlock Text="Atrasadas em vermelho; as que vencem em até 7 dias em amarelo." Style="{StaticResource Subtitulo}" />
     <Border x:Name="CartaoGerar" Style="{StaticResource Cartao}">
       <StackPanel>
-        <TextBlock Text="Gerar obrigações do mês" Style="{StaticResource Secao}" />
+        <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Gerar obrigações do mês" Style="{StaticResource Secao}" Margin="0" /></Border>
         <WrapPanel>
           <StackPanel Width="120" Margin="0,0,12,0"><TextBlock Text="Competência" Style="{StaticResource Rotulo}" /><TextBox x:Name="CompetenciaGerar" ToolTip="AAAA-MM" /></StackPanel>
           <Button Content="Gerar" VerticalAlignment="Bottom" Click="Gerar_Click" />
@@ -24,16 +24,16 @@
           <Button Content="Filtrar" VerticalAlignment="Bottom" Click="Filtrar_Click" />
         </WrapPanel>
         <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" Margin="0,12,0,6" />
-        <DataGrid x:Name="Grade" MinHeight="200" MouseDoubleClick="Grade_DoubleClick">
-          <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="Background" Value="{Binding Fundo}" /></Style></DataGrid.RowStyle>
+        <DataGrid x:Name="Grade" MinHeight="200" MouseDoubleClick="Grade_DoubleClick" RowStyle="{StaticResource LinhaColorida}">
+          
           <DataGrid.Columns>
-            <DataGridTextColumn Header="Vencimento" Binding="{Binding Vencimento}" Width="95" />
-            <DataGridTextColumn Header="Obrigação" Binding="{Binding Nome}" Width="1.5*" />
-            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="90" />
-            <DataGridTextColumn Header="Empresa" Binding="{Binding Empresa}" Width="2*" />
-            <DataGridTextColumn Header="Comp." Binding="{Binding Competencia}" Width="70" />
-            <DataGridTextColumn Header="Responsável" Binding="{Binding Responsavel}" Width="*" />
-            <DataGridTextColumn Header="Situação" Binding="{Binding Situacao}" Width="1.6*" />
+            <DataGridTextColumn Header="VENCIMENTO" Binding="{Binding Vencimento}" Width="95" />
+            <DataGridTextColumn Header="OBRIGAÇÃO" Binding="{Binding Nome}" Width="1.5*" />
+            <DataGridTextColumn Header="TIPO" Binding="{Binding Tipo}" Width="90" />
+            <DataGridTextColumn Header="EMPRESA" Binding="{Binding Empresa}" Width="2*" />
+            <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="70" />
+            <DataGridTextColumn Header="RESPONSÁVEL" Binding="{Binding Responsavel}" Width="*" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="1.6*" />
             <DataGridTemplateColumn Width="90">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>

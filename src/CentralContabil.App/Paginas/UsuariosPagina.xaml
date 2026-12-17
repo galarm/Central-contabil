@@ -8,10 +8,10 @@
       <StackPanel>
         <DataGrid x:Name="Grade" MinHeight="160">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="*" />
-            <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="*" />
-            <DataGridTextColumn Header="Perfil" Binding="{Binding PerfilTexto}" Width="120" />
-            <DataGridTextColumn Header="Situação" Binding="{Binding SituacaoTexto}" Width="90" />
+            <DataGridTextColumn Header="NOME" Binding="{Binding Nome}" Width="*" />
+            <DataGridTextColumn Header="E-MAIL" Binding="{Binding Email}" Width="*" />
+            <DataGridTextColumn Header="PERFIL" Binding="{Binding PerfilTexto}" Width="120" />
+            <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding SituacaoTexto}" Width="90" />
           </DataGrid.Columns>
         </DataGrid>
         <TextBlock Text="Selecione um usuário para alterar:" Style="{StaticResource Rotulo}" Margin="0,12,0,4" />
@@ -26,7 +26,7 @@
     </Border>
     <Border Style="{StaticResource Cartao}">
       <StackPanel>
-        <TextBlock Text="Novo usuário" Style="{StaticResource Secao}" />
+        <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Novo usuário" Style="{StaticResource Secao}" Margin="0" /></Border>
         <WrapPanel>
           <StackPanel Width="200" Margin="0,0,12,0"><TextBlock Text="Nome *" Style="{StaticResource Rotulo}" /><TextBox x:Name="NovoNome" /></StackPanel>
           <StackPanel Width="230" Margin="0,0,12,0"><TextBlock Text="E-mail *" Style="{StaticResource Rotulo}" /><TextBox x:Name="NovoEmail" /></StackPanel>

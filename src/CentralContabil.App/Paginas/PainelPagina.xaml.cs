@@ -27,7 +27,7 @@ public partial class PainelPagina : UserControl, IPagina
         CartaoSemana.BorderBrush = (System.Windows.Media.Brush)FindResource(p.Semana > 0 ? "Alerta" : "Teal");
 
         AvisoSemResponsavel.Visibility = p.EmpresasSemResponsavel > 0 ? Visibility.Visible : Visibility.Collapsed;
-        TextoSemResponsavel.Text = $"{p.EmpresasSemResponsavel} empresa(s) ativa(s) sem responsável na carteira. Use o menu Carteira para atribuir.";
+        TextoSemResponsavel.Text = $"{p.EmpresasSemResponsavel} empresa(s) ativa(s) sem responsável na carteira. Use Administração → Distribuição da carteira para atribuir.";
 
         GradeAtrasadas.ItemsSource = p.ListaAtrasadas.Select(o => new LinhaObrigacao(o)).ToList();
         VazioAtrasadas.Visibility = p.ListaAtrasadas.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -42,9 +42,9 @@ public partial class PainelPagina : UserControl, IPagina
     }
 
     private void Enviar_Click(object sender, RoutedEventArgs e) => PrincipalJanela.Atual.Ir(new EnviarDocumentoPagina(null));
-    private void IrObrigacoes(object sender, MouseButtonEventArgs e) => PrincipalJanela.Atual.Ir(new ObrigacoesPagina(), true);
-    private void IrTriagem(object sender, MouseButtonEventArgs e) => PrincipalJanela.Atual.Ir(new DocumentosPagina(triagem: true), true);
-    private void IrDocumentos(object sender, MouseButtonEventArgs e) => PrincipalJanela.Atual.Ir(new DocumentosPagina(), true);
+    private void IrObrigacoes(object sender, MouseButtonEventArgs e) => PrincipalJanela.Atual.Abrir("obrigacoes");
+    private void IrTriagem(object sender, MouseButtonEventArgs e) => PrincipalJanela.Atual.Abrir("triagem");
+    private void IrDocumentos(object sender, MouseButtonEventArgs e) => PrincipalJanela.Atual.Abrir("documentos");
 
     private void Obrigacao_DoubleClick(object sender, MouseButtonEventArgs e)
     {

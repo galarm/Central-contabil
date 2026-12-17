@@ -67,7 +67,7 @@ public partial class EnviarDocumentoPagina : UserControl, IPagina
         _ultimoEnviado = r.DocumentoId;
         var liberado = r.Verificacao == "limpo";
         Resultado.Visibility = Visibility.Visible;
-        Resultado.Background = (System.Windows.Media.Brush)FindResource(liberado ? "Mint" : "PerigoFundo");
+        Resultado.Background = (System.Windows.Media.Brush)FindResource(liberado ? "OkFundo" : "PerigoFundo");
         ResultadoTexto.Foreground = (System.Windows.Media.Brush)FindResource(liberado ? "Ok" : "Perigo");
         ResultadoTexto.Text = (liberado
             ? $"“{nome}” recebido e liberado pela verificação."

@@ -18,7 +18,8 @@ public static class Seed
         var email = Exigir("ADMIN_EMAIL").Trim().ToLowerInvariant();
         var senha = Exigir("ADMIN_SENHA");
         if (Senha.Problema(senha) is { } prob) throw new InvalidOperationException($"ADMIN_SENHA: {prob}");
-        var nomeAdmin = amb.Valores.TryGetValue("ADMIN_NOME", out var n) && n != "" ? n : "Administrador";
+        // Nome de pessoa (fictício) para o rodapé do aplicativo mostrar nome e perfil diferentes.
+        var nomeAdmin = amb.Valores.TryGetValue("ADMIN_NOME", out var n) && n != "" && n != "Administrador" ? n : "Ana Souza";
 
         await using var c = await bd.AbrirAsync();
         var adminId = await c.EscalarAsync<Guid?>("SELECT id FROM usuarios WHERE email = @email", new { email });
@@ -28,7 +29,19 @@ public static class Seed
                 new { n = nomeAdmin, e = email, h = Senha.GerarHash(senha) });
             log($"✔ Administrador criado: {email}");
         }
-        else log($"- Administrador {email} já existe (senha não alterada).");
+        else
+        {
+            // Admin criado antes com o nome genérico "Administrador": passa a usar o nome de pessoa.
+            if (await c.ExecutarAsync("UPDATE usuarios SET nome = @n, atualizado_em = now() WHERE id = @id AND nome = 'Administrador'",
+                    new { n = nomeAdmin, id = adminId.Value }) > 0)
+            {
+                await Registro.GravarAsync(c, null, new("usuario.alterado", "usuario", $"Nome do administrador alterado para {nomeAdmin} (seed).",
+                    adminId.Value.ToString(), Antes: new Dictionary<string, object?> { ["nome"] = "Administrador" },
+                    Depois: new Dictionary<string, object?> { ["nome"] = nomeAdmin }));
+                log($"✔ Nome do administrador atualizado para {nomeAdmin}.");
+            }
+            log($"- Administrador {email} já existe (senha não alterada).");
+        }
         var eu = new UsuarioLogado(adminId.Value, nomeAdmin, email, "admin");
 
         // ---------------- colaboradores fictícios

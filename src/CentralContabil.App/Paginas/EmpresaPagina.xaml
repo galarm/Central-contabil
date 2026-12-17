@@ -19,22 +19,22 @@
 
       <Border Style="{StaticResource Cartao}">
         <StackPanel>
-          <TextBlock Text="Dados cadastrais" Style="{StaticResource Secao}" />
+          <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Dados cadastrais" Style="{StaticResource Secao}" Margin="0" /></Border>
           <TextBlock x:Name="Dados" LineHeight="22" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
 
       <Border Grid.Column="2" Style="{StaticResource Cartao}">
         <StackPanel>
-          <TextBlock Text="Histórico de regime" Style="{StaticResource Secao}" />
+          <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Histórico de regime" Style="{StaticResource Secao}" Margin="0" /></Border>
           <DataGrid x:Name="GradeRegimes" MaxHeight="200">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="Regime" Binding="{Binding Regime}" Width="*" />
-              <DataGridTextColumn Header="Início" Binding="{Binding Inicio}" Width="100" />
-              <DataGridTextColumn Header="Fim" Binding="{Binding Fim}" Width="100" />
+              <DataGridTextColumn Header="REGIME" Binding="{Binding Regime}" Width="*" />
+              <DataGridTextColumn Header="INÍCIO" Binding="{Binding Inicio}" Width="100" />
+              <DataGridTextColumn Header="FIM" Binding="{Binding Fim}" Width="100" />
             </DataGrid.Columns>
           </DataGrid>
-          <Expander x:Name="PainelMudarRegime" Header="Mudar regime" Margin="0,10,0,0">
+          <Expander x:Name="PainelMudarRegime" Header="MUDAR REGIME" Margin="0,10,0,0">
             <StackPanel Margin="0,6,0,0">
               <WrapPanel>
                 <StackPanel Width="190" Margin="0,0,12,0"><TextBlock Text="Novo regime" Style="{StaticResource Rotulo}" /><ComboBox x:Name="NovoRegime" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
@@ -48,21 +48,21 @@
 
       <Border Grid.Row="1" Style="{StaticResource Cartao}">
         <StackPanel>
-          <TextBlock Text="Responsáveis internos e acessos" Style="{StaticResource Secao}" />
+          <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Responsáveis internos e acessos" Style="{StaticResource Secao}" Margin="0" /></Border>
           <DataGrid x:Name="GradeAcessos" MaxHeight="220">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="Funcionário" Binding="{Binding Nome}" Width="*" />
-              <DataGridTextColumn Header="Tipo" Binding="{Binding TipoTexto}" Width="150" />
-              <DataGridTextColumn Header="Área" Binding="{Binding AreaTexto}" Width="100" />
+              <DataGridTextColumn Header="FUNCIONÁRIO" Binding="{Binding Nome}" Width="*" />
+              <DataGridTextColumn Header="TIPO" Binding="{Binding TipoTexto}" Width="150" />
+              <DataGridTextColumn Header="ÁREA" Binding="{Binding AreaTexto}" Width="100" />
               <DataGridTemplateColumn x:Name="ColunaRemover" Width="90">
                 <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate><Button Content="Remover" Style="{StaticResource BotaoPequeno}" Background="{StaticResource Perigo}" Tag="{Binding Id}" Click="RemoverAcesso_Click" /></DataTemplate>
+                  <DataTemplate><Button Content="Remover" Style="{StaticResource BotaoPequeno}" Background="{StaticResource PerigoFundo}" Foreground="{StaticResource Perigo}" Tag="{Binding Id}" Click="RemoverAcesso_Click" /></DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
           <TextBlock x:Name="VazioAcessos" Text="Nenhum funcionário atribuído." Style="{StaticResource Suave}" FontStyle="Italic" />
-          <Expander x:Name="PainelAtribuir" Header="Atribuir funcionário" Margin="0,10,0,0">
+          <Expander x:Name="PainelAtribuir" Header="ATRIBUIR FUNCIONÁRIO" Margin="0,10,0,0">
             <StackPanel Margin="0,6,0,0">
               <WrapPanel>
                 <StackPanel Width="170" Margin="0,0,10,0"><TextBlock Text="Funcionário" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Funcionario" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
@@ -77,12 +77,12 @@
 
       <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Cartao}">
         <StackPanel>
-          <TextBlock Text="Contatos autorizados" Style="{StaticResource Secao}" />
+          <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Contatos autorizados" Style="{StaticResource Secao}" Margin="0" /></Border>
           <DataGrid x:Name="GradeContatos" MaxHeight="220">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="*" />
-              <DataGridTextColumn Header="Telefone / e-mail" Binding="{Binding Meios}" Width="*" />
-              <DataGridTextColumn Header="Pode enviar" Binding="{Binding PodeEnviar}" Width="*" />
+              <DataGridTextColumn Header="NOME" Binding="{Binding Nome}" Width="*" />
+              <DataGridTextColumn Header="TELEFONE / E-MAIL" Binding="{Binding Meios}" Width="*" />
+              <DataGridTextColumn Header="PODE ENVIAR" Binding="{Binding PodeEnviar}" Width="*" />
               <DataGridTemplateColumn Width="90">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate><Button Content="{Binding BotaoTexto}" Style="{StaticResource BotaoPequeno}" Tag="{Binding Id}" Click="AlternarContato_Click" /></DataTemplate>
@@ -90,7 +90,7 @@
               </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
-          <Expander Header="Adicionar contato" Margin="0,10,0,0">
+          <Expander Header="ADICIONAR CONTATO" Margin="0,10,0,0">
             <StackPanel Margin="0,6,0,0">
               <WrapPanel>
                 <StackPanel Width="170" Margin="0,0,10,0"><TextBlock Text="Nome *" Style="{StaticResource Rotulo}" /><TextBox x:Name="ContatoNome" /></StackPanel>
@@ -106,14 +106,14 @@
 
       <Border Grid.Row="2" Style="{StaticResource Cartao}">
         <StackPanel>
-          <TextBlock Text="Obrigações pendentes" Style="{StaticResource Secao}" />
-          <DataGrid x:Name="GradeObrigacoes" MaxHeight="260">
-            <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="Background" Value="{Binding Fundo}" /></Style></DataGrid.RowStyle>
+          <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Obrigações pendentes" Style="{StaticResource Secao}" Margin="0" /></Border>
+          <DataGrid x:Name="GradeObrigacoes" MaxHeight="260" RowStyle="{StaticResource LinhaColorida}">
+            
             <DataGrid.Columns>
-              <DataGridTextColumn Header="Obrigação" Binding="{Binding Nome}" Width="*" />
-              <DataGridTextColumn Header="Comp." Binding="{Binding Competencia}" Width="75" />
-              <DataGridTextColumn Header="Vence" Binding="{Binding Vencimento}" Width="90" />
-              <DataGridTextColumn Header="Situação" Binding="{Binding Situacao}" Width="110" />
+              <DataGridTextColumn Header="OBRIGAÇÃO" Binding="{Binding Nome}" Width="*" />
+              <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="75" />
+              <DataGridTextColumn Header="VENCE" Binding="{Binding Vencimento}" Width="90" />
+              <DataGridTextColumn Header="SITUAÇÃO" Binding="{Binding Situacao}" Width="110" />
             </DataGrid.Columns>
           </DataGrid>
         </StackPanel>
@@ -121,13 +121,13 @@
 
       <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Cartao}">
         <StackPanel>
-          <TextBlock Text="Documentos recentes" Style="{StaticResource Secao}" />
-          <DataGrid x:Name="GradeDocumentos" MaxHeight="260" MouseDoubleClick="Documento_DoubleClick">
-            <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="Background" Value="{Binding Fundo}" /></Style></DataGrid.RowStyle>
+          <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Documentos recentes" Style="{StaticResource Secao}" Margin="0" /></Border>
+          <DataGrid x:Name="GradeDocumentos" MaxHeight="260" MouseDoubleClick="Documento_DoubleClick" RowStyle="{StaticResource LinhaColorida}">
+            
             <DataGrid.Columns>
-              <DataGridTextColumn Header="Arquivo" Binding="{Binding Nome}" Width="*" />
-              <DataGridTextColumn Header="Comp." Binding="{Binding Competencia}" Width="75" />
-              <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*" />
+              <DataGridTextColumn Header="ARQUIVO" Binding="{Binding Nome}" Width="*" />
+              <DataGridTextColumn Header="COMP." Binding="{Binding Competencia}" Width="75" />
+              <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="*" />
             </DataGrid.Columns>
           </DataGrid>
         </StackPanel>
@@ -136,7 +136,7 @@
 
     <Border Style="{StaticResource Cartao}">
       <StackPanel>
-        <TextBlock Text="Linha do tempo" Style="{StaticResource Secao}" />
+        <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Linha do tempo" Style="{StaticResource Secao}" Margin="0" /></Border>
         <ItemsControl x:Name="LinhaTempo" ItemTemplate="{StaticResource ItemAtividade}" />
       </StackPanel>
     </Border>
