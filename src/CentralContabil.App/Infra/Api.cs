@@ -58,7 +58,7 @@ public sealed class Api
         catch (TaskCanceledException) { throw new ErroApi("O servidor demorou demais para responder."); }
         if (r.IsSuccessStatusCode) return r;
         string msg;
-        try { msg = (await r.Content.ReadFromJsonAsync<Erro>(Json))?.Erro ?? r.ReasonPhrase ?? "Erro."; }
+        try { msg = (await r.Content.ReadFromJsonAsync<Erro>(Json))?.Mensagem ?? r.ReasonPhrase ?? "Erro."; }
         catch (Exception) { msg = $"Erro {(int)r.StatusCode} do servidor."; }
         if (r.StatusCode == HttpStatusCode.Unauthorized) SessaoExpirada?.Invoke();
         throw new ErroApi(msg, r.StatusCode);

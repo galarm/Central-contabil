@@ -3,7 +3,7 @@ namespace CentralContabil.Dominio.Contratos;
 // Formato das mensagens trocadas entre o aplicativo e o servidor (JSON).
 // Datas: "AAAA-MM-DD"; competências: "AAAA-MM"; momentos: DateTime em UTC.
 
-public sealed record Erro(string Erro);
+public sealed record Erro(string Mensagem);
 
 // ---------------------------------------------------------------- sessão e usuários
 public sealed record PedidoLogin(string Email, string Senha);
