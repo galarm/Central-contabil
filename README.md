@@ -4,61 +4,148 @@ Aplicativo interno do escritório para organizar empresas, carteiras, obrigaçõ
 simulações de CBS/IBS. O sistema **organiza, aponta e sugere**: não executa nenhuma operação fiscal
 definitiva.
 
-- **Servidor**: ASP.NET Core (.NET 10), HTTPS, roda em um PC do escritório.
-- **Aplicativo**: WPF (Windows), instalado nos PCs dos funcionários, conversa só com o servidor.
-- **Banco**: PostgreSQL 19 local (porta 5432), sem Docker.
-- **Calculadora CBS/IBS**: a calculadora oficial da Receita, rodando **separada** (não está neste repositório).
+Como funciona:
 
-## Estrutura
+- **Servidor** (ASP.NET Core, .NET 10, HTTPS): roda em **um** PC do escritório, o "PC do servidor".
+- **Aplicativo** (Windows): roda nos PCs dos funcionários e conversa só com o servidor.
+- **Banco**: PostgreSQL 19 no PC do servidor (porta 5432), sem Docker.
+- **Calculadora CBS/IBS**: a calculadora oficial da Receita, no PC do servidor, rodando à parte.
+
+---
+
+## 1. O que instalar no PC do servidor
+
+| Programa | Para quê | Onde baixar |
+|---|---|---|
+| **.NET 10 SDK** (x64) | Compilar e rodar o servidor e o aplicativo | https://dotnet.microsoft.com/download/dotnet/10.0 |
+| **PostgreSQL 19** | Banco de dados. Na instalação: porta **5432**, usuário **postgres**, e anote a senha | https://www.postgresql.org/download/windows/ |
+| **Java 25** (Temurin, JDK) | Só para a calculadora CBS/IBS | https://adoptium.net/temurin/releases/?version=25 |
+
+O antivírus usado é o **Microsoft Defender**, que já vem no Windows.
+
+Nos PCs dos funcionários **não é preciso instalar nada**: o aplicativo publicado já leva tudo junto
+(ver a seção 6).
+
+---
+
+## 2. Configurar (uma vez)
+
+1. Copie `.env.example` para `.env` (na mesma pasta).
+2. Abra o `.env` no Bloco de Notas e troque `TROQUE_PELA_SUA_SENHA` pela senha do `postgres`
+   (nas duas linhas: `DATABASE_URL` e `TEST_DATABASE_URL`).
+3. Troque `ADMIN_EMAIL` e `ADMIN_SENHA` (mínimo 10 caracteres). É o seu primeiro acesso.
+4. Confira `PG_BIN_DIR` (a pasta `bin` do PostgreSQL, usada pelo backup).
+
+O `.env` tem senhas: **nunca** mande esse arquivo para ninguém nem para o Git (ele já está no `.gitignore`).
+
+---
+
+## 3. Ordem dos `.bat` na primeira vez
+
+Dê dois cliques, nesta ordem, e espere cada um terminar:
+
+| # | Arquivo | O que faz |
+|---|---|---|
+| 1 | `compilar.bat` | Compila servidor, aplicativo e testes |
+| 2 | `preparar-banco.bat` | Cria o banco, as tabelas, o administrador e dados **fictícios** de exemplo |
+| 3 | `testar.bat` | Roda os testes automáticos (opcional, mas recomendado) |
+| 4 | `atualizar-e-abrir.bat` | Liga o servidor e abre o aplicativo |
+
+Na primeira vez que o servidor liga, ele cria o certificado HTTPS e o arquivo
+`dados-servidor\aplicativo\servidor.json`, que os outros PCs usam para se conectar.
+
+Cada `.bat` escreve o que aconteceu em `logs\` (por exemplo `logs\preparar-banco.log`).
+
+---
+
+## 4. Dia a dia
+
+| Arquivo | Quando usar |
+|---|---|
+| `atualizar-e-abrir.bat` | Depois de qualquer atualização: fecha tudo, compila, liga o servidor e abre o aplicativo |
+| `iniciar-servidor.bat` | Liga só o servidor (janela minimizada; fechar a janela desliga) |
+| `iniciar-aplicativo.bat` | Abre só o aplicativo neste PC |
+| `iniciar-calculadora.bat` | Liga a calculadora CBS/IBS (ver seção 5) |
+| `backup.bat` | Backup manual (ver seção 7) |
+| `auditar-acessibilidade.bat` | Com o aplicativo aberto, confere se todas as telas têm nomes para leitor de tela (resultado em `logs\acessibilidade.log`) |
+
+O servidor precisa estar ligado para qualquer funcionário usar o aplicativo.
+
+---
+
+## 5. Calculadora CBS/IBS (Simples Nacional)
+
+A tela **Simulação CBS/IBS** usa a calculadora oficial da Receita
+([calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional)).
+Ela **não** fica dentro deste projeto: é baixada para a pasta ao lado (`CALCULADORA_DIR` no `.env`)
+e roda só neste PC (`127.0.0.1:8082`).
+
+1. Instale o **Java 25**. A versão 1.0.2 da calculadora exige o 25 (está no `pom.xml` dela).
+2. `preparar-calculadora.bat`: baixa a versão conferida, monta o banco dela e compila (uma vez; demora alguns minutos).
+3. `iniciar-calculadora.bat`: liga a calculadora (janela minimizada). Faça isso cada vez que ligar o PC.
+4. `validar-calculadora.bat` (opcional): chama a calculadora e grava as respostas em `logs\validacao-calculadora\`.
+
+Se a calculadora estiver desligada, a tela avisa e todo o resto da Central continua funcionando.
+Toda simulação fica no histórico da empresa e não pode ser alterada nem apagada.
+É sempre uma **simulação**: nada é lançado nem enviado à Receita.
+
+---
+
+## 6. Usar em outros PCs do escritório
+
+1. No PC do servidor, rode `publicar-aplicativo.bat`.
+2. Copie a pasta `publicado\aplicativo` inteira (tem o `CentralContabil.exe` e o `servidor.json`)
+   para o outro PC e abra o `CentralContabil.exe`.
+3. Libere a porta do servidor no firewall do PC do servidor (porta `SERVIDOR_PORTA`, padrão 5443).
+
+---
+
+## 7. Backup e restauração
+
+`backup.bat` salva o **banco** (pg_dump) e a **pasta de arquivos** dos clientes em
+`backups\AAAAMMDD_HHMMSS\`. Para salvar em outro disco: `backup.bat D:\Backups` (pelo Prompt de Comando).
+
+Para restaurar (com o servidor desligado):
+
+```
+restaurar.bat "backups\20270115_183000"
+```
+
+Ele pede para digitar `RESTAURAR` antes de mexer em qualquer coisa. A pasta de arquivos atual não é apagada: ela é renomeada para `armazenamento_antes_da_restauracao_...`.
+
+Guarde sempre uma cópia dos backups **fora deste PC** (HD externo ou nuvem do escritório).
+Nenhum documento é apagado automaticamente: não existe política de retenção aprovada.
+
+---
+
+## 8. Testes automáticos
+
+`testar.bat` roda todos os testes e escreve o resultado em `logs\testar.log`
+(termina com `TESTES_OK` ou `TESTES_FALHARAM`).
+
+Os testes usam **outro banco** (`TEST_DATABASE_URL`), que é apagado e recriado a cada execução;
+o banco do escritório não é tocado. Todos os dados dos testes são fictícios.
+
+---
+
+## Estrutura do código
 
 | Pasta | O que tem |
 |---|---|
-| `src/CentralContabil.Servidor` | API, regras de acesso por carteira, documentos/antivírus, obrigações, auditoria, simulações |
-| `src/CentralContabil.App` | Telas do aplicativo (tema escuro, fonte Poppins embutida em `Fontes/`) |
+| `src/CentralContabil.Servidor` | API, acesso por carteira, documentos e antivírus, obrigações, auditoria, simulações, backup |
+| `src/CentralContabil.App` | Telas do aplicativo (tema escuro, fonte Poppins em `Fontes/`) |
 | `src/CentralContabil.Dominio` | Contratos compartilhados entre servidor e aplicativo |
-| `tests/CentralContabil.Testes` | Testes automáticos (usam um banco de teste separado e dados fictícios) |
+| `tests/CentralContabil.Testes` | Testes automáticos |
 | `ferramentas/` | Scripts PowerShell usados pelos `.bat` |
 
-As cores e estilos ficam só em `src/CentralContabil.App/App.xaml`; ver `DESIGN_SYSTEM.md`.
-
-## Primeira vez neste PC
-
-1. Instale o **.NET 10 SDK** e o **PostgreSQL 19** (usuário `postgres`, porta 5432).
-2. Copie `.env.example` para `.env` e preencha **você mesmo** as senhas. O `.env` nunca vai para o Git.
-3. Rode `preparar-banco.bat` (cria o banco, aplica as migrações e o seed com dados **fictícios**).
-4. Rode `atualizar-e-abrir.bat` (compila, liga o servidor e abre o aplicativo).
-
-## Uso do dia a dia
-
-| Arquivo | Para quê |
-|---|---|
-| `atualizar-e-abrir.bat` | Fecha tudo, compila, liga o servidor e abre o aplicativo |
-| `iniciar-servidor.bat` / `iniciar-aplicativo.bat` | Liga só o servidor / só o aplicativo |
-| `testar.bat` | Roda os testes (resultado em `logs\testar.log`) |
-| `publicar-aplicativo.bat` | Gera o aplicativo para instalar nos outros PCs |
-| `backup.bat` / `restaurar.bat` | Backup e restauração do banco e dos documentos |
-| `auditar-acessibilidade.bat` | Confere nomes acessíveis das telas com o aplicativo aberto |
-| `limpar-versao-antiga.bat` | Apaga as sobras da antiga versão Next.js da pasta e do banco |
-
-## Calculadora CBS/IBS (Simples Nacional)
-
-A tela **Simulação CBS/IBS** usa a calculadora oficial da Receita
-([calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional)),
-que roda fora deste projeto, só neste PC (`127.0.0.1:8082`).
-
-1. Instale o **Java 25** (Temurin). A calculadora 1.0.2 exige 25 (`pom.xml`).
-2. `preparar-calculadora.bat`: baixa a versão conferida, cria o banco dela e compila.
-3. `iniciar-calculadora.bat`: liga a calculadora (janela minimizada).
-4. `validar-calculadora.bat`: chama a calculadora real e grava as respostas em `logs\validacao-calculadora\`.
-
-Se a calculadora estiver desligada, a tela avisa e o resto da Central continua funcionando.
-Toda simulação fica no histórico da empresa e não pode ser alterada nem apagada.
+Cores e estilos ficam só em `src/CentralContabil.App/App.xaml` (ver `DESIGN_SYSTEM.md`).
+`limpar-versao-antiga.bat` apaga da pasta e do banco as sobras da primeira versão (só dados fictícios).
 
 ## Regras do projeto
 
 - Nenhuma senha, token ou chave no código: tudo no `.env`. Nunca registrar segredos em logs.
-- Sem dados reais de clientes durante o desenvolvimento.
-- Arquivo que não passou no antivírus (ou com antivírus indisponível) fica em quarentena.
+- Sem dados reais de clientes durante o desenvolvimento: o seed cria dados fictícios.
+- Arquivo que não passou no antivírus (ou com o antivírus indisponível) fica em quarentena.
 - Nenhuma exclusão automática de documentos sem política de retenção aprovada.
 - Trabalho em branch (`etapa-1`), nunca commit direto na `main`.
 
