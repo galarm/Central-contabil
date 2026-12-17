@@ -3,11 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
       <StackPanel>
         <TextBlock Text="Documentos" Style="{StaticResource Titulo}" />
         <TextBlock x:Name="Descricao" Style="{StaticResource Subtitulo}" />
       </StackPanel>
-      <Button HorizontalAlignment="Right" VerticalAlignment="Top" Click="Enviar_Click" Margin="0">
+      <Button Grid.Column="1" VerticalAlignment="Top" Click="Enviar_Click" Margin="16,0,0,0">
         <StackPanel Orientation="Horizontal">
           <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="13" Margin="0,0,8,0" />
           <TextBlock Text="Enviar documento" />
@@ -15,22 +16,15 @@
       </Button>
     </Grid>
 
-    <!-- Abas -->
-    <Border Background="{StaticResource FundoCartao}" BorderBrush="{StaticResource Borda}" BorderThickness="1" CornerRadius="12"
-            Padding="5" HorizontalAlignment="Left" Margin="0,0,0,14">
+    <!-- Abas: sublinhado, sem caixa -->
+    <Border BorderBrush="{StaticResource Slate}" BorderThickness="0,0,0,1" Margin="0,-6,0,24">
       <StackPanel Orientation="Horizontal">
-        <RadioButton x:Name="AbaTodos" Style="{StaticResource Aba}" GroupName="abas" Checked="Aba_Checked">
+        <RadioButton x:Name="AbaTodos" Style="{StaticResource Aba}" GroupName="abas" Checked="Aba_Checked" Content="Todos" AutomationProperties.Name="Todos os documentos" />
+        <RadioButton x:Name="AbaTriagem" Style="{StaticResource Aba}" GroupName="abas" Checked="Aba_Checked" AutomationProperties.Name="Triagem">
           <StackPanel Orientation="Horizontal">
-            <TextBlock Style="{StaticResource Icone}" Text="&#xE8FD;" FontSize="13" Margin="0,0,8,0" />
-            <TextBlock Text="Todos" />
-          </StackPanel>
-        </RadioButton>
-        <RadioButton x:Name="AbaTriagem" Style="{StaticResource Aba}" GroupName="abas" Checked="Aba_Checked">
-          <StackPanel Orientation="Horizontal">
-            <TextBlock Style="{StaticResource Icone}" Text="&#xE71C;" FontSize="13" Margin="0,0,8,0" />
             <TextBlock Text="Triagem" />
             <Border x:Name="ContadorTriagem" Style="{StaticResource Etiqueta}" Margin="8,0,0,0" Visibility="Collapsed">
-              <TextBlock x:Name="ContadorTriagemTexto" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource Navy}" />
+              <TextBlock x:Name="ContadorTriagemTexto" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
             </Border>
           </StackPanel>
         </RadioButton>
@@ -39,14 +33,14 @@
 
     <Border Style="{StaticResource Cartao}">
       <StackPanel>
-        <Border x:Name="Filtros" Style="{StaticResource CabecalhoCartao}">
+        <Border x:Name="Filtros" Margin="0,0,0,18">
           <WrapPanel>
-            <StackPanel Margin="0,0,12,0" Width="190"><TextBlock Text="Nome do arquivo" Style="{StaticResource Rotulo}" /><TextBox x:Name="Nome" KeyDown="Campo_KeyDown" /></StackPanel>
+            <StackPanel Margin="0,0,12,0" Width="200"><TextBlock Text="Nome do arquivo" Style="{StaticResource Rotulo}" /><TextBox x:Name="Nome" KeyDown="Campo_KeyDown" /></StackPanel>
             <StackPanel Margin="0,0,12,0" Width="250"><TextBlock Text="Empresa" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Empresa" DisplayMemberPath="Value" SelectedValuePath="Key" /></StackPanel>
             <StackPanel Margin="0,0,12,0" Width="110"><TextBlock Text="Competência" Style="{StaticResource Rotulo}" /><TextBox x:Name="Competencia" ToolTip="AAAA-MM, ex.: 2026-11" KeyDown="Campo_KeyDown" /></StackPanel>
             <StackPanel Margin="0,0,12,0" Width="190"><TextBlock Text="Tipo" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Tipo" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
             <StackPanel Margin="0,0,12,0" Width="200"><TextBlock Text="Status" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Status" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
-            <Button Content="Pesquisar" VerticalAlignment="Bottom" Click="Pesquisar_Click" />
+            <Button Content="Pesquisar" Style="{StaticResource BotaoSecundario}" VerticalAlignment="Bottom" Click="Pesquisar_Click" />
           </WrapPanel>
         </Border>
         <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" Margin="0,0,0,8" />

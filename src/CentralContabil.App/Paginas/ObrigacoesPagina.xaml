@@ -3,14 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
     <TextBlock Text="Obrigações" Style="{StaticResource Titulo}" />
-    <TextBlock Text="Atrasadas em vermelho; as que vencem em até 7 dias em amarelo." Style="{StaticResource Subtitulo}" />
+    <TextBlock Text="Pendências do mês por empresa. As atrasadas e as que vencem em até 7 dias aparecem em negrito." Style="{StaticResource Subtitulo}" />
     <Border x:Name="CartaoGerar" Style="{StaticResource Cartao}">
       <StackPanel>
         <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Gerar obrigações do mês" Style="{StaticResource Secao}" Margin="0" /></Border>
         <WrapPanel>
           <StackPanel Width="120" Margin="0,0,12,0"><TextBlock Text="Competência" Style="{StaticResource Rotulo}" /><TextBox x:Name="CompetenciaGerar" ToolTip="AAAA-MM" /></StackPanel>
-          <Button Content="Gerar" VerticalAlignment="Bottom" Click="Gerar_Click" />
-          <TextBlock Text="Usa o regime de cada empresa vigente na competência. Pode repetir sem duplicar." Style="{StaticResource Suave}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+          <Button Content="Gerar" Style="{StaticResource BotaoSecundario}" VerticalAlignment="Bottom" Click="Gerar_Click" />
+          <TextBlock Text="Usa o regime de cada empresa vigente na competência. Pode repetir sem duplicar." Style="{StaticResource Suave}" VerticalAlignment="Bottom" Margin="4,0,0,8" />
         </WrapPanel>
       </StackPanel>
     </Border>
@@ -21,7 +21,7 @@
           <StackPanel Margin="0,0,12,0" Width="110"><TextBlock Text="Competência" Style="{StaticResource Rotulo}" /><TextBox x:Name="Competencia" ToolTip="AAAA-MM" /></StackPanel>
           <StackPanel Margin="0,0,12,0" Width="230"><TextBlock Text="Empresa" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Empresa" DisplayMemberPath="Value" SelectedValuePath="Key" /></StackPanel>
           <StackPanel x:Name="PainelResponsavel" Margin="0,0,12,0" Width="170"><TextBlock Text="Responsável" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Responsavel" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
-          <Button Content="Filtrar" VerticalAlignment="Bottom" Click="Filtrar_Click" />
+          <Button Content="Filtrar" Style="{StaticResource BotaoSecundario}" VerticalAlignment="Bottom" Click="Filtrar_Click" />
         </WrapPanel>
         <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" Margin="0,12,0,6" />
         <DataGrid x:Name="Grade" MinHeight="200" MouseDoubleClick="Grade_DoubleClick" RowStyle="{StaticResource LinhaColorida}">
@@ -41,7 +41,7 @@
                     <Button Content="Concluir" Style="{StaticResource BotaoPequeno}" Tag="{Binding Id}" Click="Concluir_Click">
                       <Button.Visibility><Binding Path="Pendente" Converter="{StaticResource BoolVis}" /></Button.Visibility>
                     </Button>
-                    <Button Content="Reabrir" Style="{StaticResource BotaoPequeno}" Background="{StaticResource TextoSuave}" Tag="{Binding Id}" Click="Reabrir_Click">
+                    <Button Content="Reabrir" Style="{StaticResource BotaoPequeno}" Tag="{Binding Id}" Click="Reabrir_Click">
                       <Button.Visibility><Binding Path="Pendente" Converter="{StaticResource BoolVisInv}" /></Button.Visibility>
                     </Button>
                   </Grid>

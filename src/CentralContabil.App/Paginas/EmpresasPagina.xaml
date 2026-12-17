@@ -3,11 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
       <StackPanel>
         <TextBlock Text="Empresas" Style="{StaticResource Titulo}" />
         <TextBlock x:Name="Descricao" Style="{StaticResource Subtitulo}" />
       </StackPanel>
-      <Button x:Name="BotaoNova" Content="Nova empresa" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Nova_Click" />
+      <Button x:Name="BotaoNova" Grid.Column="1" Content="Nova empresa" VerticalAlignment="Top" Margin="16,0,0,0" Click="Nova_Click" />
     </Grid>
     <Border Style="{StaticResource Cartao}">
       <StackPanel>
@@ -18,7 +19,7 @@
           <StackPanel x:Name="PainelResponsavel" Margin="0,0,12,0" Width="180"><TextBlock Text="Responsável" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Responsavel" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
           <CheckBox x:Name="MinhaCarteira" Content="Minha carteira" VerticalAlignment="Bottom" Margin="0,0,16,8"
                     ToolTip="Só as empresas em que você é responsável" Click="Filtrar_Click" />
-          <Button Content="Filtrar" VerticalAlignment="Bottom" Click="Filtrar_Click" />
+          <Button Content="Filtrar" Style="{StaticResource BotaoSecundario}" VerticalAlignment="Bottom" Click="Filtrar_Click" />
         </WrapPanel>
         <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" Margin="0,12,0,6" />
         <DataGrid x:Name="Grade" MouseDoubleClick="Grade_DoubleClick" MinHeight="200">

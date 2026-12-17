@@ -30,7 +30,7 @@ public partial class ObrigacoesPagina : UserControl, IPagina
     {
         if (!_iniciado)
         {
-            var l = new List<KeyValuePair<Guid, string>> { new(Guid.Empty, "Todas") };
+            var l = new List<ItemEmpresa> { new(Guid.Empty, "Todas") };
             l.AddRange(Ui.OpcoesEmpresas(await Sessao.Api.Get<List<OpcaoEmpresa>>("api/empresas/opcoes")));
             Empresa.ItemsSource = l;
             Empresa.SelectedIndex = 0;

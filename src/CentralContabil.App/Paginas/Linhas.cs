@@ -1,4 +1,3 @@
-using System.Windows.Media;
 using CentralContabil.Dominio;
 using CentralContabil.Dominio.Contratos;
 using CentralContabil.App.Infra;
@@ -21,12 +20,10 @@ public sealed class LinhaObrigacao(ObrigacaoDto o)
     public string Situacao => Dominio.Vencimento.RotulosSituacao[o.Situacao] +
                               (o.Status == "concluida" ? $" · {o.ConcluidaPor} em {Ui.Momento(o.ConcluidaEm)}" : "");
     public bool Pendente => o.Status == "pendente";
-    public Brush Fundo => o.Situacao switch
-    {
-        "atrasada" => new SolidColorBrush(Color.FromRgb(0x3A, 0x1E, 0x27)),
-        "vence_em_breve" => new SolidColorBrush(Color.FromRgb(0x35, 0x2E, 0x1D)),
-        _ => Brushes.Transparent,
-    };
+    /// <summary>Atrasada ou vencendo em até 7 dias: a linha aparece em negrito.</summary>
+    public bool Atencao => o.Status == "pendente" && o.Situacao is "atrasada" or "vence_em_breve";
+    public bool Atrasada => o.Status == "pendente" && o.Situacao == "atrasada";
+    public override string ToString() => $"{Nome}, {Empresa}, vence {Vencimento}, {Situacao}";
 }
 
 public sealed class LinhaDocumento(DocumentoResumo d)
@@ -40,9 +37,9 @@ public sealed class LinhaDocumento(DocumentoResumo d)
     public string Recebido => $"{Ui.Momento(d.CriadoEm)} · {d.CriadoPorNome}";
     public string Status => StatusDocumento.Rotulos.GetValueOrDefault(d.Status, d.Status) +
                             (d.Verificacao == "limpo" ? "" : $" · {Rotulos.De(Rotulos.Verificacoes, d.Verificacao)}");
-    public Brush Fundo => d.Verificacao is "infectado" or "rejeitado" || d.Status is "com_problema" or "pendente_resolucao"
-        ? new SolidColorBrush(Color.FromRgb(0x3A, 0x1E, 0x27))
-        : d.Status == "aguardando_identificacao" ? new SolidColorBrush(Color.FromRgb(0x35, 0x2E, 0x1D)) : Brushes.Transparent;
+    /// <summary>Com problema, bloqueado pelo antivírus ou aguardando identificação: linha em negrito.</summary>
+    public bool Atencao => d.Verificacao is "infectado" or "rejeitado" || d.Status is "com_problema" or "pendente_resolucao" or "aguardando_identificacao";
+    public override string ToString() => $"{Nome}, {Empresa}, {Status}";
 }
 
 public sealed class LinhaEmpresa(EmpresaResumo e)
@@ -55,4 +52,5 @@ public sealed class LinhaEmpresa(EmpresaResumo e)
     public string Dominio_ => e.CodigoDominio ?? "—";
     public string Situacao => Rotulos.De(Rotulos.Situacoes, e.Situacao);
     public string Responsaveis => e.Responsaveis ?? "— ninguém —";
+    public override string ToString() => $"{RazaoSocial}, CNPJ {Cnpj}";
 }

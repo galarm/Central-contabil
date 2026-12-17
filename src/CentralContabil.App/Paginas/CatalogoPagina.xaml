@@ -3,14 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
       <StackPanel>
+        <TextBlock Text="ADMINISTRAÇÃO" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
         <TextBlock Text="Catálogo de obrigações" Style="{StaticResource Titulo}" />
         <TextBlock Text="Regras usadas para gerar as obrigações mensais de cada empresa." Style="{StaticResource Subtitulo}" />
       </StackPanel>
-      <Button Content="Nova regra" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Nova_Click" />
+      <Button Grid.Column="1" Content="Nova regra" VerticalAlignment="Top" Margin="16,0,0,0" Click="Nova_Click" />
     </Grid>
-    <Border Style="{StaticResource Mensagem}" Background="{StaticResource AlertaFundo}">
-      <TextBlock Foreground="{StaticResource Alerta}" TextWrapping="Wrap"
+    <Border Style="{StaticResource Mensagem}">
+      <TextBlock TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left"
                  Text="As regras de exemplo criadas pelo seed são só ilustrativas. Confira prazos e regimes com a legislação vigente antes de usar. Feriados ainda não são considerados nos vencimentos." />
     </Border>
     <Border Style="{StaticResource Cartao}">

@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
+    <TextBlock Text="DOCUMENTOS" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
     <TextBlock Text="Enviar documento" Style="{StaticResource Titulo}" />
     <TextBlock Text="O arquivo passa por quarentena, validação do tipo real e antivírus antes de ser liberado." Style="{StaticResource Subtitulo}" />
     <Border x:Name="Resultado" Style="{StaticResource Mensagem}" Visibility="Collapsed">
@@ -10,11 +11,11 @@
         <Button x:Name="AbrirEnviado" Content="Abrir o documento" Style="{StaticResource BotaoPequeno}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="AbrirEnviado_Click" />
       </StackPanel>
     </Border>
-    <Border Style="{StaticResource Cartao}">
+    <Border Style="{StaticResource Cartao}" MaxWidth="760" HorizontalAlignment="Left">
       <StackPanel>
         <TextBlock x:Name="Aceitos" Style="{StaticResource Rotulo}" />
         <DockPanel>
-          <Button Content="Escolher arquivo…" DockPanel.Dock="Left" Click="Escolher_Click" />
+          <Button Content="Escolher arquivo…" Style="{StaticResource BotaoSecundario}" DockPanel.Dock="Left" Click="Escolher_Click" />
           <TextBlock x:Name="ArquivoEscolhido" VerticalAlignment="Center" Text="Nenhum arquivo escolhido" Foreground="{StaticResource TextoSuave}" />
         </DockPanel>
         <TextBlock Text="Empresa (deixe em branco se não souber — vai para a triagem)" Style="{StaticResource Rotulo}" />
@@ -27,7 +28,7 @@
         </WrapPanel>
         <TextBlock Text="Observação" Style="{StaticResource Rotulo}" />
         <TextBox x:Name="Observacao" Height="60" AcceptsReturn="True" TextWrapping="Wrap" />
-        <Button x:Name="BotaoEnviar" Content="Enviar" HorizontalAlignment="Left" Margin="0,14,0,0" Click="Enviar_Click" />
+        <Button x:Name="BotaoEnviar" Content="Enviar" HorizontalAlignment="Left" Margin="0,22,0,0" Click="Enviar_Click" />
       </StackPanel>
     </Border>
   </StackPanel>

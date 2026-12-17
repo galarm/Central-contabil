@@ -29,7 +29,7 @@ public partial class EnviarDocumentoPagina : UserControl, IPagina
     public async Task CarregarAsync()
     {
         if (_iniciado) return;
-        var l = new List<KeyValuePair<Guid, string>> { new(Guid.Empty, "— Não identificada (vai para a triagem) —") };
+        var l = new List<ItemEmpresa> { new(Guid.Empty, "— Não identificada (vai para a triagem) —") };
         l.AddRange(Ui.OpcoesEmpresas(await Sessao.Api.Get<List<OpcaoEmpresa>>("api/empresas/opcoes")));
         Empresa.ItemsSource = l;
         Empresa.SelectedValue = _empresaInicial ?? Guid.Empty;
@@ -67,8 +67,7 @@ public partial class EnviarDocumentoPagina : UserControl, IPagina
         _ultimoEnviado = r.DocumentoId;
         var liberado = r.Verificacao == "limpo";
         Resultado.Visibility = Visibility.Visible;
-        Resultado.Background = (System.Windows.Media.Brush)FindResource(liberado ? "OkFundo" : "PerigoFundo");
-        ResultadoTexto.Foreground = (System.Windows.Media.Brush)FindResource(liberado ? "Ok" : "Perigo");
+        Resultado.Style = (Style)FindResource(liberado ? "Mensagem" : "MensagemAtencao");
         ResultadoTexto.Text = (liberado
             ? $"“{nome}” recebido e liberado pela verificação."
             : $"“{nome}” NÃO foi liberado ({Rotulos.De(Rotulos.Verificacoes, r.Verificacao)}): {r.Mensagem} O arquivo ficou em quarentena.")

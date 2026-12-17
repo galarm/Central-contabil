@@ -3,18 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
       <StackPanel>
+        <TextBlock Text="EMPRESA" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
         <TextBlock x:Name="Nome" Style="{StaticResource Titulo}" />
         <TextBlock x:Name="Resumo" Style="{StaticResource Subtitulo}" />
       </StackPanel>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,0,0,0">
         <Button Content="Enviar documento" Click="Enviar_Click" />
         <Button x:Name="BotaoEditar" Content="Editar dados" Style="{StaticResource BotaoSecundario}" Click="Editar_Click" Margin="0" />
       </StackPanel>
     </Grid>
 
     <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="48" /><ColumnDefinition /></Grid.ColumnDefinitions>
       <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
 
       <Border Style="{StaticResource Cartao}">
@@ -34,13 +36,13 @@
               <DataGridTextColumn Header="FIM" Binding="{Binding Fim}" Width="100" />
             </DataGrid.Columns>
           </DataGrid>
-          <Expander x:Name="PainelMudarRegime" Header="MUDAR REGIME" Margin="0,10,0,0">
+          <Expander x:Name="PainelMudarRegime" Header="Mudar regime" Margin="0,10,0,0">
             <StackPanel Margin="0,6,0,0">
               <WrapPanel>
                 <StackPanel Width="190" Margin="0,0,12,0"><TextBlock Text="Novo regime" Style="{StaticResource Rotulo}" /><ComboBox x:Name="NovoRegime" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
                 <StackPanel Width="150"><TextBlock Text="A partir de" Style="{StaticResource Rotulo}" /><DatePicker x:Name="NovoRegimeInicio" /></StackPanel>
               </WrapPanel>
-              <Button Content="Registrar mudança" HorizontalAlignment="Left" Margin="0,10,0,0" Click="MudarRegime_Click" />
+              <Button Content="Registrar mudança" Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="MudarRegime_Click" />
             </StackPanel>
           </Expander>
         </StackPanel>
@@ -56,20 +58,20 @@
               <DataGridTextColumn Header="ÁREA" Binding="{Binding AreaTexto}" Width="100" />
               <DataGridTemplateColumn x:Name="ColunaRemover" Width="90">
                 <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate><Button Content="Remover" Style="{StaticResource BotaoPequeno}" Background="{StaticResource PerigoFundo}" Foreground="{StaticResource Perigo}" Tag="{Binding Id}" Click="RemoverAcesso_Click" /></DataTemplate>
+                  <DataTemplate><Button Content="Remover" Style="{StaticResource BotaoPequeno}" Tag="{Binding Id}" Click="RemoverAcesso_Click" /></DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
           <TextBlock x:Name="VazioAcessos" Text="Nenhum funcionário atribuído." Style="{StaticResource Suave}" FontStyle="Italic" />
-          <Expander x:Name="PainelAtribuir" Header="ATRIBUIR FUNCIONÁRIO" Margin="0,10,0,0">
+          <Expander x:Name="PainelAtribuir" Header="Atribuir funcionário" Margin="0,10,0,0">
             <StackPanel Margin="0,6,0,0">
               <WrapPanel>
                 <StackPanel Width="170" Margin="0,0,10,0"><TextBlock Text="Funcionário" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Funcionario" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
                 <StackPanel Width="180" Margin="0,0,10,0"><TextBlock Text="Tipo" Style="{StaticResource Rotulo}" /><ComboBox x:Name="TipoAcesso" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
                 <StackPanel Width="120"><TextBlock Text="Área" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Area" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
               </WrapPanel>
-              <Button Content="Atribuir" HorizontalAlignment="Left" Margin="0,10,0,0" Click="Atribuir_Click" />
+              <Button Content="Atribuir" Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="Atribuir_Click" />
             </StackPanel>
           </Expander>
         </StackPanel>
@@ -90,7 +92,7 @@
               </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
-          <Expander Header="ADICIONAR CONTATO" Margin="0,10,0,0">
+          <Expander Header="Adicionar contato" Margin="0,10,0,0">
             <StackPanel Margin="0,6,0,0">
               <WrapPanel>
                 <StackPanel Width="170" Margin="0,0,10,0"><TextBlock Text="Nome *" Style="{StaticResource Rotulo}" /><TextBox x:Name="ContatoNome" /></StackPanel>
@@ -98,7 +100,7 @@
                 <StackPanel Width="190" Margin="0,0,10,0"><TextBlock Text="E-mail" Style="{StaticResource Rotulo}" /><TextBox x:Name="ContatoEmail" /></StackPanel>
                 <StackPanel Width="200"><TextBlock Text="O que pode enviar" Style="{StaticResource Rotulo}" /><TextBox x:Name="ContatoPode" /></StackPanel>
               </WrapPanel>
-              <Button Content="Adicionar" HorizontalAlignment="Left" Margin="0,10,0,0" Click="AdicionarContato_Click" />
+              <Button Content="Adicionar" Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="AdicionarContato_Click" />
             </StackPanel>
           </Expander>
         </StackPanel>

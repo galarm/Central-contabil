@@ -2,19 +2,21 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
+    <TextBlock Text="ADMINISTRAÇÃO" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
     <TextBlock Text="Distribuição da carteira" Style="{StaticResource Titulo}" />
     <TextBlock Text="Defina quem é responsável por cada empresa. Filtre, marque as empresas e atribua a um funcionário de uma vez." Style="{StaticResource Subtitulo}" />
-    <Border Style="{StaticResource Cartao}">
+    <Border Style="{StaticResource Cartao}" Margin="0,0,0,8">
       <WrapPanel>
         <StackPanel Margin="0,0,12,0" Width="220"><TextBlock Text="Buscar" Style="{StaticResource Rotulo}" /><TextBox x:Name="Busca" /></StackPanel>
         <StackPanel Margin="0,0,12,0" Width="170"><TextBlock Text="Regime atual" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Regime" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
         <StackPanel Margin="0,0,12,0" Width="130"><TextBlock Text="Situação" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Situacao" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
         <StackPanel Margin="0,0,12,0" Width="180"><TextBlock Text="Responsável atual" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Responsavel" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
-        <Button Content="Filtrar" VerticalAlignment="Bottom" Click="Filtrar_Click" />
+        <Button Content="Filtrar" Style="{StaticResource BotaoSecundario}" VerticalAlignment="Bottom" Click="Filtrar_Click" />
       </WrapPanel>
     </Border>
     <Border Style="{StaticResource Cartao}">
       <StackPanel>
+        <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Atribuir as empresas marcadas" Style="{StaticResource Secao}" Margin="0" /></Border>
         <WrapPanel>
           <StackPanel Margin="0,0,12,0" Width="200"><TextBlock Text="Atribuir as marcadas a" Style="{StaticResource Rotulo}" /><ComboBox x:Name="Funcionario" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
           <StackPanel Margin="0,0,12,0" Width="190"><TextBlock Text="Como" Style="{StaticResource Rotulo}" /><ComboBox x:Name="TipoAcesso" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>

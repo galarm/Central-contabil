@@ -3,30 +3,32 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
       <StackPanel>
+        <TextBlock Text="DOCUMENTO" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
         <TextBlock x:Name="Nome" Style="{StaticResource Titulo}" />
         <TextBlock x:Name="Resumo" Style="{StaticResource Subtitulo}" />
       </StackPanel>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,0,0,0">
         <Button x:Name="BotaoEmpresa" Content="Abrir empresa" Style="{StaticResource BotaoSecundario}" Click="Empresa_Click" />
         <Button x:Name="BotaoBaixar" Content="Baixar arquivo" Click="Baixar_Click" Margin="0" />
       </StackPanel>
     </Grid>
 
-    <Border x:Name="AvisoSeguranca" Style="{StaticResource Mensagem}" Background="{StaticResource PerigoFundo}" Visibility="Collapsed">
-      <TextBlock x:Name="AvisoSegurancaTexto" Foreground="{StaticResource Perigo}" TextWrapping="Wrap" />
+    <Border x:Name="AvisoSeguranca" Style="{StaticResource MensagemAtencao}" Visibility="Collapsed">
+      <TextBlock x:Name="AvisoSegurancaTexto" TextWrapping="Wrap" />
     </Border>
-    <Border x:Name="AvisoDuplicado" Style="{StaticResource Mensagem}" Background="{StaticResource AlertaFundo}" Visibility="Collapsed">
-      <TextBlock x:Name="AvisoDuplicadoTexto" Foreground="{StaticResource Alerta}" TextWrapping="Wrap" />
+    <Border x:Name="AvisoDuplicado" Style="{StaticResource Mensagem}" Visibility="Collapsed">
+      <TextBlock x:Name="AvisoDuplicadoTexto" TextWrapping="Wrap" />
     </Border>
 
     <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="48" /><ColumnDefinition /></Grid.ColumnDefinitions>
       <Border Style="{StaticResource Cartao}">
         <StackPanel>
           <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Informações" Style="{StaticResource Secao}" Margin="0" /></Border>
           <TextBlock x:Name="Info" LineHeight="22" TextWrapping="Wrap" />
-          <Button x:Name="BotaoReverificar" Content="Verificar novamente com o antivírus" HorizontalAlignment="Left" Margin="0,12,0,0"
+          <Button x:Name="BotaoReverificar" Content="Verificar novamente com o antivírus" Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left" Margin="0,12,0,0"
                   Click="Reverificar_Click" Visibility="Collapsed" />
         </StackPanel>
       </Border>
@@ -54,13 +56,13 @@
               <ComboBox x:Name="NovoStatus" DisplayMemberPath="Texto" SelectedValuePath="Codigo" />
               <TextBlock Text="Comentário (opcional)" Style="{StaticResource Rotulo}" />
               <TextBox x:Name="Comentario" Height="56" AcceptsReturn="True" TextWrapping="Wrap" />
-              <Button Content="Atualizar status" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Status_Click" />
+              <Button Content="Atualizar status" Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Status_Click" />
             </StackPanel>
           </StackPanel>
         </Border>
 
         <Border Style="{StaticResource Cartao}">
-          <Expander Header="CORRIGIR TIPO, COMPETÊNCIA OU OBSERVAÇÃO">
+          <Expander Header="Corrigir tipo, competência ou observação">
             <StackPanel Margin="0,6,0,0">
               <WrapPanel>
                 <StackPanel Width="220" Margin="0,0,12,0"><TextBlock Text="Tipo" Style="{StaticResource Rotulo}" /><ComboBox x:Name="EditTipo" DisplayMemberPath="Texto" SelectedValuePath="Codigo" /></StackPanel>
@@ -68,7 +70,7 @@
               </WrapPanel>
               <TextBlock Text="Observação" Style="{StaticResource Rotulo}" />
               <TextBox x:Name="EditObservacao" Height="56" AcceptsReturn="True" TextWrapping="Wrap" />
-              <Button Content="Salvar" HorizontalAlignment="Left" Margin="0,12,0,0" Click="SalvarDados_Click" />
+              <Button Content="Salvar" Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="SalvarDados_Click" />
             </StackPanel>
           </Expander>
         </Border>
