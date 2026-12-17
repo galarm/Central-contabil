@@ -14,3 +14,4 @@ next-env.d.ts
 armazenamento/
 backups/
 testes/tmp/
+armazenamento_antes_da_restauracao_*/
