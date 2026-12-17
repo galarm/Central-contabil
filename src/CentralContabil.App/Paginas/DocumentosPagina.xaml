@@ -16,7 +16,7 @@
     </Grid>
 
     <!-- Abas -->
-    <Border Background="{StaticResource Cartao}" BorderBrush="{StaticResource Borda}" BorderThickness="1" CornerRadius="12"
+    <Border Background="{StaticResource FundoCartao}" BorderBrush="{StaticResource Borda}" BorderThickness="1" CornerRadius="12"
             Padding="5" HorizontalAlignment="Left" Margin="0,0,0,14">
       <StackPanel Orientation="Horizontal">
         <RadioButton x:Name="AbaTodos" Style="{StaticResource Aba}" GroupName="abas" Checked="Aba_Checked">

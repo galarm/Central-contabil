@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Central Contábil — Entrar" Width="460" Height="430" WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize" Background="{StaticResource FundoMenu}">
-  <Border Background="{StaticResource Cartao}" BorderBrush="{StaticResource Borda}" BorderThickness="1" CornerRadius="16" Margin="34" Padding="30,26">
+  <Border Background="{StaticResource FundoCartao}" BorderBrush="{StaticResource Borda}" BorderThickness="1" CornerRadius="16" Margin="34" Padding="30,26">
     <StackPanel>
       <TextBlock Text="Central Contábil" Style="{StaticResource Titulo}" />
       <TextBlock Text="Acesso interno do escritório" Style="{StaticResource Subtitulo}" />

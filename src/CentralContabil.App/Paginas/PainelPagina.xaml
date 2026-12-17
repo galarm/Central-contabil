@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <UserControl.Resources>
     <Style x:Key="Numero" TargetType="Border">
-      <Setter Property="Background" Value="{StaticResource Cartao}" />
+      <Setter Property="Background" Value="{StaticResource FundoCartao}" />
       <Setter Property="BorderBrush" Value="{StaticResource Teal}" />
       <Setter Property="BorderThickness" Value="1,1,1,4" />
       <Setter Property="CornerRadius" Value="12" />

@@ -21,7 +21,7 @@
 
     <SolidColorBrush x:Key="Fundo" Color="#0E141F" />          <!-- fundo da área de conteúdo -->
     <SolidColorBrush x:Key="FundoMenu" Color="#131B2B" />      <!-- menu lateral (Navy) -->
-    <SolidColorBrush x:Key="Cartao" Color="#172133" />         <!-- cartões -->
+    <SolidColorBrush x:Key="FundoCartao" Color="#172133" />         <!-- cartões -->
     <SolidColorBrush x:Key="CartaoClaro" Color="#1D2940" />    <!-- campos, linhas em destaque -->
     <SolidColorBrush x:Key="Borda" Color="#26344D" />
     <SolidColorBrush x:Key="BordaForte" Color="#34476A" />
@@ -79,7 +79,7 @@
 
     <!-- ============================================================ cartões (como os grupos das referências) -->
     <Style x:Key="Cartao" TargetType="Border">
-      <Setter Property="Background" Value="{StaticResource Cartao}" />
+      <Setter Property="Background" Value="{StaticResource FundoCartao}" />
       <Setter Property="BorderBrush" Value="{StaticResource Borda}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="12" />
