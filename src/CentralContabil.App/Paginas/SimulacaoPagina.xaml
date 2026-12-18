@@ -32,7 +32,7 @@
           </StackPanel>
           <StackPanel Margin="0,0,12,0" Width="170">
             <TextBlock Text="Data do fato gerador *" Style="{StaticResource Rotulo}" />
-            <DatePicker x:Name="DataFato" />
+            <DatePicker x:Name="DataFato" SelectedDateChanged="DataFato_SelectedDateChanged" />
           </StackPanel>
           <StackPanel Margin="0,0,12,0" Width="230">
             <TextBlock Text="Tipo de documento *" Style="{StaticResource Rotulo}" />
@@ -79,7 +79,7 @@
       <StackPanel>
         <Border Style="{StaticResource CabecalhoCartao}"><TextBlock Text="Alíquotas efetivas da empresa no período" Style="{StaticResource Secao}" Margin="0" /></Border>
         <TextBlock Style="{StaticResource Suave}" Margin="0,0,0,12"
-                   Text="Em pontos percentuais (ex.: 1,1612). Preencha os anexos que a empresa usa. Nos anexos III a V, o par &quot;sem redistribuição do ISS&quot; é usado quando o ISS não entra no Simples; em branco, vale o par com redistribuição." />
+                   Text="Em pontos percentuais (ex.: 1,1612). Ao escolher a empresa e a data, a Central preenche com as alíquotas guardadas para aquela competência; você pode editar e guardar. Preencha os anexos que a empresa usa. Nos anexos III a V, o par &quot;sem redistribuição do ISS&quot; é usado quando o ISS não entra no Simples; em branco, vale o par com redistribuição." />
         <WrapPanel Margin="0,0,0,10">
           <CheckBox x:Name="FatorR" Content="Fator r igual ou acima de 28% (atividade 09)" Margin="0,0,28,6" />
           <CheckBox x:Name="Sublimite" Content="Impedida pelo sublimite (IBS e ISS fora do Simples)" Margin="0,0,0,6" />
@@ -94,6 +94,9 @@
             <DataGridTextColumn Header="IBS SEM REDISTR. ISS" Binding="{Binding IbsSem, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource CampoCelula}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
+        <TextBlock x:Name="OrigemAliquotas" Style="{StaticResource Suave}" TextWrapping="Wrap" Margin="0,10,0,0" />
+        <Button x:Name="BotaoGuardarAliquotas" Content="Guardar estas alíquotas" Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left"
+                Margin="0,10,0,0" Click="GuardarAliquotas_Click" IsEnabled="False" />
       </StackPanel>
     </Border>
 

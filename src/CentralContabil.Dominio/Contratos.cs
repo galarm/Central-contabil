@@ -113,3 +113,12 @@ public sealed record FeriadoDto(Guid Id, string Data, string Nome, string Abrang
 public sealed record FeriadoDados(string Data, string Nome, string Abrangencia, string? Uf, string? Municipio);
 /// <summary>Depois de salvar ou excluir um feriado: quantas obrigações pendentes tiveram o vencimento recalculado.</summary>
 public sealed record ResultadoFeriado(Guid? Id, int VencimentosRecalculados);
+
+// ---------------- alíquotas efetivas de CBS/IBS por empresa e competência
+/// <summary>Percentuais de um anexo (ex.: 1.1612 = 1,1612%). Nos anexos III a V pode haver o par "sem redistribuição do ISS".</summary>
+public sealed record AliquotaAnexo(string Anexo, decimal? Cbs, decimal? Ibs, decimal? CbsSemIss, decimal? IbsSemIss);
+public sealed record AliquotasEfetivasDados(bool FatorR, bool ImpedimentoSublimite, List<AliquotaAnexo> Anexos);
+public sealed record AliquotasEfetivasDto(Guid EmpresaId, string Competencia, bool FatorR, bool ImpedimentoSublimite,
+    List<AliquotaAnexo> Anexos, string AtualizadoPor, DateTime AtualizadoEm);
+/// <summary>Resposta da consulta: as alíquotas da competência pedida ou, se não houver, as da anterior mais recente (Aliquotas = null se nenhuma).</summary>
+public sealed record AliquotasParaCompetencia(string CompetenciaPedida, AliquotasEfetivasDto? Aliquotas);

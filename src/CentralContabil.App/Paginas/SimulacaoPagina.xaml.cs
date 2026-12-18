@@ -179,7 +179,71 @@ public partial class SimulacaoPagina : UserControl, IPagina
         HistoricoVazio.Visibility = lista.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private async void Empresa_SelectionChanged(object sender, SelectionChangedEventArgs e) => await Ui.Rodar(CarregarHistoricoAsync);
+    private async void Empresa_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+        await Ui.Rodar(async () => { await CarregarHistoricoAsync(); await PreencherAliquotasAsync(); });
+
+    private string? _competenciaPreenchida;
+
+    private async void DataFato_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_iniciado || DataFato.SelectedDate?.ToString("yyyy-MM") == _competenciaPreenchida) return;
+        await Ui.Rodar(PreencherAliquotasAsync);
+    }
+
+    // ------------------------------------------------------------ alíquotas guardadas por empresa e competência
+    private static readonly CultureInfo Br = new("pt-BR");
+    private static string Num(decimal? v) => v?.ToString("0.####", Br) ?? "";
+    private string? Competencia => DataFato.SelectedDate?.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+    /// <summary>Preenche a grade com as alíquotas guardadas da empresa para a competência da data (ou a anterior mais recente).</summary>
+    private async Task PreencherAliquotasAsync()
+    {
+        GradeAliquotas.CancelEdit();
+        var comp = Competencia;
+        _competenciaPreenchida = comp;
+        BotaoGuardarAliquotas.IsEnabled = Empresa.SelectedValue is Guid && comp is not null;
+        BotaoGuardarAliquotas.Content = comp is null ? "Guardar estas alíquotas" : $"Guardar estas alíquotas para {Rotulos.Competencia(comp)}";
+        if (Empresa.SelectedValue is not Guid empresa || comp is null) { OrigemAliquotas.Text = ""; return; }
+
+        var r = await Sessao.Api.Get<AliquotasParaCompetencia>($"api/empresas/{empresa}/aliquotas", ("competencia", comp));
+        foreach (var a in _anexos) { a.Cbs = a.Ibs = a.CbsSem = a.IbsSem = ""; }
+        FatorR.IsChecked = Sublimite.IsChecked = false;
+        if (r.Aliquotas is { } g)
+        {
+            foreach (var x in g.Anexos)
+                if (_anexos.FirstOrDefault(a => a.Chave == x.Anexo) is { } linha)
+                { linha.Cbs = Num(x.Cbs); linha.Ibs = Num(x.Ibs); linha.CbsSem = Num(x.CbsSemIss); linha.IbsSem = Num(x.IbsSemIss); }
+            FatorR.IsChecked = g.FatorR;
+            Sublimite.IsChecked = g.ImpedimentoSublimite;
+            var quem = $"guardadas por {g.AtualizadoPor} em {Ui.Momento(g.AtualizadoEm)}";
+            OrigemAliquotas.Text = g.Competencia == comp
+                ? $"Preenchidas com as alíquotas de {Rotulos.Competencia(comp)} ({quem}). Pode editar antes de calcular."
+                : $"Não há alíquotas guardadas para {Rotulos.Competencia(comp)}: preenchidas com as de {Rotulos.Competencia(g.Competencia)} ({quem}). " +
+                  "Confira, porque a alíquota efetiva muda de um mês para outro.";
+        }
+        else
+        {
+            OrigemAliquotas.Text = $"Nenhuma alíquota guardada para esta empresa até {Rotulos.Competencia(comp)}. Preencha e clique em Guardar para usar nas próximas simulações.";
+        }
+        GradeAliquotas.Items.Refresh();
+    }
+
+    private async void GuardarAliquotas_Click(object sender, RoutedEventArgs e)
+    {
+        GradeAliquotas.CommitEdit(DataGridEditingUnit.Row, true);
+        if (Empresa.SelectedValue is not Guid empresa || Competencia is not { } comp) return;
+        AliquotasEfetivasDto? salvo = null;
+        var ok = await Ui.Rodar(async () =>
+        {
+            decimal? D(string texto, string campo) => ParaDecimal(texto, campo) is { } t ? decimal.Parse(t, CultureInfo.InvariantCulture) : null;
+            var anexos = _anexos.Select(a => new AliquotaAnexo(a.Chave, D(a.Cbs, $"CBS do {a.Nome}"), D(a.Ibs, $"IBS do {a.Nome}"),
+                a.TemIss ? D(a.CbsSem, $"CBS sem redistribuição do {a.Nome}") : null, a.TemIss ? D(a.IbsSem, $"IBS sem redistribuição do {a.Nome}") : null)).ToList();
+            salvo = await Sessao.Api.Put<AliquotasEfetivasDto>($"api/empresas/{empresa}/aliquotas/{comp}",
+                new AliquotasEfetivasDados(FatorR.IsChecked == true, Sublimite.IsChecked == true, anexos));
+        }, $"Alíquotas guardadas para {Rotulos.Competencia(comp)}.");
+        if (ok && salvo is not null)
+            OrigemAliquotas.Text = $"Alíquotas de {Rotulos.Competencia(comp)} guardadas por {salvo.AtualizadoPor} em {Ui.Momento(salvo.AtualizadoEm)}.";
+    }
 
     private void TpDoc_SelectionChanged(object sender, SelectionChangedEventArgs e) => AtualizarTipoDocumento();
 
@@ -229,6 +293,7 @@ public partial class SimulacaoPagina : UserControl, IPagina
         GradeAliquotas.Items.Refresh();
         FatorR.IsChecked = Sublimite.IsChecked = false;
         CartaoResultado.Visibility = Visibility.Collapsed;
+        _ = Ui.Rodar(PreencherAliquotasAsync);
     }
 
     // ------------------------------------------------------------ montar o pedido

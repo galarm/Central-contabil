@@ -115,6 +115,7 @@ builder.Services.AddSingleton<ICalculadoraSimples>(new CalculadoraHttp(amb.Calcu
 builder.Services.AddSingleton<SimulacoesServico>();
 builder.Services.AddSingleton<ImportacaoEmpresasServico>();
 builder.Services.AddSingleton<FeriadosServico>();
+builder.Services.AddSingleton<AliquotasServico>();
 
 var app = builder.Build();
 var log = app.Logger;
@@ -194,6 +195,12 @@ api.MapPut("/empresas/{id:guid}", async (Guid id, EmpresaDados p, HttpContext h,
 api.MapPost("/empresas/{id:guid}/regime", async (Guid id, PedidoMudarRegime p, HttpContext h, EmpresasServico s) => { await s.MudarRegimeAsync(U(h), id, p); return Results.NoContent(); });
 api.MapPost("/empresas/{id:guid}/contatos", async (Guid id, PedidoNovoContato p, HttpContext h, EmpresasServico s) => { await s.AdicionarContatoAsync(U(h), id, p); return Results.NoContent(); });
 api.MapPost("/contatos/{id:guid}/alternar", async (Guid id, HttpContext h, EmpresasServico s) => { await s.AlternarContatoAsync(U(h), id); return Results.NoContent(); });
+// alíquotas efetivas de CBS/IBS (quem tem a empresa na carteira)
+api.MapGet("/empresas/{id:guid}/aliquotas", async (Guid id, string competencia, HttpContext h, AliquotasServico s) =>
+    new AliquotasParaCompetencia(competencia, await s.ObterAsync(U(h), id, competencia)));
+api.MapGet("/empresas/{id:guid}/aliquotas/historico", (Guid id, HttpContext h, AliquotasServico s) => s.ListarAsync(U(h), id));
+api.MapPut("/empresas/{id:guid}/aliquotas/{competencia}", (Guid id, string competencia, AliquotasEfetivasDados d, HttpContext h, AliquotasServico s) =>
+    s.SalvarAsync(U(h), id, competencia, d));
 // feriados (todos veem; só o administrador altera)
 api.MapGet("/feriados", (int? ano, FeriadosServico s) => s.ListarAsync(ano));
 api.MapPost("/feriados", (FeriadoDados d, HttpContext h, FeriadosServico s) => s.SalvarAsync(U(h), null, d));

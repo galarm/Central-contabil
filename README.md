@@ -118,6 +118,11 @@ e roda só neste PC (`127.0.0.1:8082`).
 3. `iniciar-calculadora.bat`: liga a calculadora (janela minimizada). Faça isso cada vez que ligar o PC.
 4. `validar-calculadora.bat` (opcional): chama a calculadora e grava as respostas em `logs\validacao-calculadora\`.
 
+**Alíquotas efetivas:** na própria tela da simulação, as alíquotas de CBS e IBS (por anexo, com o fator r e o
+sublimite) podem ser **guardadas por empresa e competência**. Ao escolher a empresa e a data, a Central preenche a grade
+com as da competência; se não houver, usa as da competência anterior mais recente e avisa. Dá para editar antes de calcular
+e guardar de novo (o antes e o depois ficam no registro). A Central não calcula a alíquota efetiva: o escritório informa.
+
 Se a calculadora estiver desligada, a tela avisa e todo o resto da Central continua funcionando.
 Toda simulação fica no histórico da empresa e não pode ser alterada nem apagada.
 É sempre uma **simulação**: nada é lançado nem enviado à Receita.

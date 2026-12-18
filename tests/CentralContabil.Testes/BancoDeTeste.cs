@@ -42,6 +42,7 @@ public sealed class BancoDeTeste : IAsyncLifetime
     public SimulacoesServico Simulacoes = null!;
     public ImportacaoEmpresasServico Importacao = null!;
     public FeriadosServico Feriados = null!;
+    public AliquotasServico Aliquotas = null!;
     public CalculadoraDeTeste Calculadora = new();
     public IAntivirus AntivirusAtual = new TesteEicarAntivirus(assinatura: Ameaca.Falsa);
     public UsuarioLogado Admin = null!, Ana = null!, Bruno = null!;
@@ -78,6 +79,7 @@ public sealed class BancoDeTeste : IAsyncLifetime
         Simulacoes = new SimulacoesServico(Bd, Calculadora, relogio);
         Importacao = new ImportacaoEmpresasServico(Bd, relogio);
         Feriados = new FeriadosServico(Bd);
+        Aliquotas = new AliquotasServico(Bd);
 
         var hash = Senha.GerarHash("senha-de-teste-123");
         async Task<UsuarioLogado> Criar(string n, string perfil)
