@@ -56,8 +56,11 @@ call :limpar_verificacao
 git worktree add -q --detach %VERIF% %NOVA% >> %LOG% 2>&1
 if errorlevel 1 (set "MOTIVO=não consegui preparar a pasta de teste." & goto falhou_sem_mexer)
 copy /y .env %VERIF%\.env >nul
-dotnet test %VERIF%\CentralContabil.slnx -c Release -nologo -v:minimal --logger "console;verbosity=normal" > logs\testar.log 2>&1
+rem Compila TUDO (servidor, aplicativo e testes) e depois roda os testes.
+dotnet build %VERIF%\CentralContabil.slnx -c Release -nologo -v:minimal > logs\testar.log 2>&1
 set RESULTADO_TESTES=%errorlevel%
+if "%RESULTADO_TESTES%"=="0" dotnet test %VERIF%\CentralContabil.slnx -c Release --no-build -nologo -v:minimal --logger "console;verbosity=normal" >> logs\testar.log 2>&1
+if "%RESULTADO_TESTES%"=="0" set RESULTADO_TESTES=%errorlevel%
 call :limpar_verificacao
 if not "%RESULTADO_TESTES%"=="0" (
   echo TESTES_FALHARAM>> logs\testar.log
