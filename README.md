@@ -163,18 +163,44 @@ do certificado, que o aplicativo usa para recusar qualquer servidor falso.
 
 ## 7. Backup e restauração
 
-`backup.bat` salva o **banco** (pg_dump) e a **pasta de arquivos** dos clientes em
-`backups\AAAAMMDD_HHMMSS\`. Para salvar em outro disco: `backup.bat D:\Backups` (pelo Prompt de Comando).
+### Backup diário automático
+
+1. No `.env`, preencha `BACKUP_COPIA_DIR` com uma pasta **fora deste computador** (veja abaixo).
+2. Rode `agendar-backup.bat` (uma vez). Ele cria no Agendador de Tarefas do Windows a tarefa
+   **"Central Contábil - backup diário"**, todo dia às 19:00 (outro horário: `agendar-backup.bat 20:30`;
+   tirar: `agendar-backup.bat remover`). Se o PC estiver desligado nesse horário, o backup roda assim que ele for ligado.
+3. Cada dia, `backup-diario.bat` salva o **banco** e a **pasta de arquivos** em `backups\diario\AAAAMMDD_HHMMSS\`,
+   **confere** se a cópia do banco abre e copia tudo para `BACKUP_COPIA_DIR\CentralContabil-backups\`, conferindo os tamanhos.
+4. O resultado de cada dia fica em `logs\backup-diario.log`: `BACKUP_OK`, `BACKUP_LOCAL_OK_COPIA_FORA_FALHOU` ou `BACKUP_FALHOU`.
+   Dê uma olhada nesse arquivo toda semana.
+
+Os backups antigos **não são apagados** automaticamente (não há política de retenção aprovada); acompanhe o espaço em disco.
+
+### Guardar uma cópia fora deste computador
+
+Um backup que fica só no mesmo PC some junto com ele (defeito no disco, roubo, vírus de sequestro). Escolha pelo menos um:
+
+- **HD externo** ligado no PC do servidor: `BACKUP_COPIA_DIR=E:\Backups`. Melhor ainda: dois HDs, trocados toda semana,
+  com um deles guardado fora do escritório.
+- **Pasta sincronizada com a nuvem** do escritório (OneDrive, Google Drive para computador):
+  `BACKUP_COPIA_DIR=C:\Users\<usuario>\OneDrive\Backups`. O próprio programa da nuvem envia a cópia.
+- Os backups têm **dados de clientes**: use só contas e discos do escritório, com senha, nunca contas pessoais.
+- **Teste a restauração** uma vez por mês num computador de teste (`restaurar.bat`): backup que nunca foi restaurado não está provado.
+
+### Backup manual e restauração
+
+`backup.bat` faz um backup na hora, em `backups\AAAAMMDD_HHMMSS\`. Para salvar em outro disco: `backup.bat D:\Backups`
+(pelo Prompt de Comando).
 
 Para restaurar (com o servidor desligado):
 
 ```
-restaurar.bat "backups\20270115_183000"
+restaurar.bat "backups\diario\20270115_190000"
 ```
 
-Ele pede para digitar `RESTAURAR` antes de mexer em qualquer coisa. A pasta de arquivos atual não é apagada: ela é renomeada para `armazenamento_antes_da_restauracao_...`.
+Ele pede para digitar `RESTAURAR` antes de mexer em qualquer coisa. A pasta de arquivos atual não é apagada: ela é
+renomeada para `armazenamento_antes_da_restauracao_...`.
 
-Guarde sempre uma cópia dos backups **fora deste PC** (HD externo ou nuvem do escritório).
 Nenhum documento é apagado automaticamente: não existe política de retenção aprovada.
 
 ---

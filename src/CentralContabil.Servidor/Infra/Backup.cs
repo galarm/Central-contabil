@@ -40,9 +40,11 @@ public static class Backup
         return ["-h", b.Host ?? "localhost", "-p", b.Port.ToString(), "-U", b.Username ?? "postgres", "-d", b.Database ?? ""];
     }
 
-    public static int Fazer(Ambiente amb, string? destinoBase)
+    public static int Fazer(Ambiente amb, string? destinoBase) => Fazer(amb, destinoBase, out _);
+
+    public static int Fazer(Ambiente amb, string? destinoBase, out string pasta)
     {
-        var pasta = Path.Combine(Path.GetFullPath(destinoBase ?? "backups"), DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+        pasta = Path.Combine(Path.GetFullPath(destinoBase ?? "backups"), DateTime.Now.ToString("yyyyMMdd_HHmmss"));
         Directory.CreateDirectory(pasta);
         Console.WriteLine("→ Copiando o banco...");
         if (Rodar(amb, "pg_dump", [.. Conexao(amb), "-F", "c", "-f", Path.Combine(pasta, "banco.dump")]) != 0)
@@ -90,6 +92,67 @@ public static class Backup
             Console.WriteLine("✔ Arquivos restaurados.");
         }
         return 0;
+    }
+
+    // ------------------------------------------------------------------ backup diário (Agendador de Tarefas)
+
+    /// <summary>
+    /// Backup do dia: banco + pasta de arquivos em <paramref name="pastaLocal"/>, confere se a cópia do banco abre (pg_restore --list)
+    /// e, se <paramref name="pastaFora"/> estiver configurada (BACKUP_COPIA_DIR), copia também para lá e confere os tamanhos.
+    /// Devolve 0 = tudo certo; 1 = o backup local falhou; 2 = backup local certo, mas a cópia de fora falhou.
+    /// Não apaga backups antigos (não há política de retenção aprovada para eles).
+    /// </summary>
+    public static int BackupDiario(Ambiente amb, string pastaLocal, string? pastaFora)
+    {
+        if (Fazer(amb, pastaLocal, out var pasta) != 0) return 1;
+        var dump = Path.Combine(pasta, "banco.dump");
+        if (ListarDump(amb, dump) != 0)
+        {
+            Console.Error.WriteLine("✖ A cópia do banco foi gravada, mas não abre (pg_restore --list falhou). Não confie neste backup.");
+            return 1;
+        }
+        var arquivos = Directory.GetFiles(pasta, "*", SearchOption.AllDirectories);
+        var total = arquivos.Sum(f => new FileInfo(f).Length);
+        Console.WriteLine($"✔ Conferido: a cópia do banco abre; {arquivos.Length} arquivo(s), {total / 1024.0 / 1024.0:0.0} MB.");
+
+        if (string.IsNullOrWhiteSpace(pastaFora))
+        {
+            Console.WriteLine("⚠ BACKUP_COPIA_DIR não está configurado no .env: o backup ficou só neste computador.");
+            return 0;
+        }
+        var destino = Path.Combine(pastaFora, "CentralContabil-backups", Path.GetFileName(pasta));
+        try
+        {
+            CopiarPasta(pasta, destino);
+            var copiados = Directory.GetFiles(destino, "*", SearchOption.AllDirectories);
+            var totalFora = copiados.Sum(f => new FileInfo(f).Length);
+            if (copiados.Length != arquivos.Length || totalFora != total)
+                throw new IOException($"a cópia ficou diferente ({copiados.Length} arquivo(s), {totalFora} bytes; o original tem {arquivos.Length} e {total}).");
+            Console.WriteLine($"✔ Cópia fora deste computador: {destino}");
+            return 0;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            Console.Error.WriteLine($"✖ Não consegui copiar para {pastaFora}: {e.Message} O backup local está em {pasta}.");
+            return 2;
+        }
+    }
+
+    /// <summary>pg_restore --list: lê o índice do arquivo sem restaurar nada (prova que a cópia não está corrompida).</summary>
+    private static int ListarDump(Ambiente amb, string arquivo)
+    {
+        var psi = new ProcessStartInfo(Programa(amb, "pg_restore")) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+        psi.ArgumentList.Add("--list");
+        psi.ArgumentList.Add(arquivo);
+        try
+        {
+            using var p = Process.Start(psi)!;
+            _ = p.StandardOutput.ReadToEndAsync();
+            _ = p.StandardError.ReadToEndAsync();
+            p.WaitForExit();
+            return p.ExitCode;
+        }
+        catch (System.ComponentModel.Win32Exception) { return -1; }
     }
 
     // ------------------------------------------------------------------ usado pelo atualizar-do-github.bat

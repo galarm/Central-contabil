@@ -105,3 +105,69 @@ public class VoltarBancoTestes
         }
     }
 }
+
+/// <summary>Backup diário: banco + arquivos, conferência da cópia e cópia fora do computador.</summary>
+public class BackupDiarioTestes
+{
+    [FatoComBanco] public async Task FazConfereECopiaParaFora()
+    {
+        var env = Ambiente.LerArquivoEnv(Ambiente.AcharEnv(AppContext.BaseDirectory)!);
+        var nome = "central_teste_backup_diario";
+        var conexao = new NpgsqlConnectionStringBuilder(BancoDeTeste.Conexao()!) { Database = nome, Pooling = false }.ConnectionString;
+        var manutencao = new NpgsqlConnectionStringBuilder(conexao) { Database = "postgres" }.ConnectionString;
+        var raiz = Path.Combine(Path.GetTempPath(), "central-backup-" + Guid.NewGuid().ToString("N"));
+        var armazenamento = Path.Combine(raiz, "armazenamento");
+        Directory.CreateDirectory(Path.Combine(armazenamento, "definitivo", "empresa-x"));
+        await File.WriteAllTextAsync(Path.Combine(armazenamento, "definitivo", "empresa-x", "nota.pdf"), "PDF FICTÍCIO");
+        var amb = new Ambiente { ConexaoBanco = conexao, PastaArmazenamento = armazenamento, PastaDados = raiz, Valores = env };
+        async Task Sql(string cs, string sql) { await using var c = new NpgsqlConnection(cs); await c.OpenAsync(); await c.ExecutarAsync(sql); }
+
+        await Sql(manutencao, $"DROP DATABASE IF EXISTS {nome} WITH (FORCE)");
+        try
+        {
+            await Sql(manutencao, $"CREATE DATABASE {nome}");
+            await Sql(conexao, "CREATE TABLE t (x int); INSERT INTO t VALUES (42);");
+
+            // Com cópia para fora: tudo igual nos dois lugares.
+            var fora = Path.Combine(raiz, "hd-externo");
+            Assert.Equal(0, Backup.BackupDiario(amb, Path.Combine(raiz, "diario"), fora));
+            var local = Assert.Single(Directory.GetDirectories(Path.Combine(raiz, "diario")));
+            Assert.True(new FileInfo(Path.Combine(local, "banco.dump")).Length > 0);
+            Assert.True(File.Exists(Path.Combine(local, "arquivos", "definitivo", "empresa-x", "nota.pdf")));
+            var copia = Path.Combine(fora, "CentralContabil-backups", Path.GetFileName(local));
+            Assert.Equal(Directory.GetFiles(local, "*", SearchOption.AllDirectories).Length, Directory.GetFiles(copia, "*", SearchOption.AllDirectories).Length);
+            Assert.Equal("PDF FICTÍCIO", await File.ReadAllTextAsync(Path.Combine(copia, "arquivos", "definitivo", "empresa-x", "nota.pdf")));
+
+            // Destino de fora inacessível (é um arquivo, não uma pasta): backup local fica, resultado 2.
+            await Task.Delay(1100); // pasta nova (o nome é por segundo)
+            var bloqueado = Path.Combine(raiz, "nao-e-pasta");
+            await File.WriteAllTextAsync(bloqueado, "x");
+            Assert.Equal(2, Backup.BackupDiario(amb, Path.Combine(raiz, "diario"), bloqueado));
+            Assert.Equal(2, Directory.GetDirectories(Path.Combine(raiz, "diario")).Length);
+
+            // Sem pasta de fora configurada: só local, resultado 0.
+            await Task.Delay(1100);
+            Assert.Equal(0, Backup.BackupDiario(amb, Path.Combine(raiz, "diario"), null));
+        }
+        finally
+        {
+            await Sql(manutencao, $"DROP DATABASE IF EXISTS {nome} WITH (FORCE)");
+            try { Directory.Delete(raiz, true); } catch (IOException) { }
+        }
+    }
+
+    [Fact] public void AgendamentoDiarioRodaQuandoOComputadorLigarESemSenha()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d is not null && !File.Exists(Path.Combine(d.FullName, "CentralContabil.slnx"))) d = d.Parent;
+        var ps = File.ReadAllText(Path.Combine(d!.FullName, "ferramentas", "agendar-backup.ps1"));
+        Assert.Contains("New-ScheduledTaskTrigger -Daily", ps);
+        Assert.Contains("-StartWhenAvailable", ps);
+        Assert.Contains("backup-diario.bat", ps);
+        Assert.DoesNotContain("-Password", ps);
+        Assert.DoesNotContain("-RunLevel Highest", ps);
+        var bat = File.ReadAllText(Path.Combine(d.FullName, "backup-diario.bat"));
+        Assert.Contains("backup-diario >> %LOG%", bat);
+        Assert.Contains("BACKUP_FALHOU", bat);
+    }
+}

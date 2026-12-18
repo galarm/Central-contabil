@@ -46,6 +46,9 @@ if (comando is not null)
             }
             case "backup":
                 return Backup.Fazer(amb, args.SkipWhile(a => a != "backup").Skip(1).FirstOrDefault());
+            case "backup-diario":
+                return Backup.BackupDiario(amb, Path.Combine("backups", "diario"),
+                    amb.Valores.TryGetValue("BACKUP_COPIA_DIR", out var fora) && fora.Trim() != "" ? fora.Trim() : null);
             case "restaurar":
                 var pastaBackup = args.SkipWhile(a => a != "restaurar").Skip(1).FirstOrDefault();
                 if (pastaBackup is null) { Console.Error.WriteLine("Informe a pasta do backup."); return 1; }
@@ -72,7 +75,7 @@ if (comando is not null)
                 return await Backup.VoltarBancoAsync(amb, arq);
             }
             default:
-                Console.Error.WriteLine($"Comando desconhecido: {comando}. Use: criar-banco, migrar, seed, backup, restaurar, remover-versao-antiga, copiar-banco, voltar-banco, limpar-copias.");
+                Console.Error.WriteLine($"Comando desconhecido: {comando}. Use: criar-banco, migrar, seed, backup, restaurar, remover-versao-antiga, copiar-banco, voltar-banco, limpar-copias, backup-diario.");
                 return 1;
         }
     }
