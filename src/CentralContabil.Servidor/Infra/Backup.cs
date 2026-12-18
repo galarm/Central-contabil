@@ -92,6 +92,75 @@ public static class Backup
         return 0;
     }
 
+    // ------------------------------------------------------------------ usado pelo atualizar-do-github.bat
+
+    /// <summary>Cópia só do banco (pg_dump), feita logo antes de atualizar o banco para a versão nova.</summary>
+    public static int CopiarBanco(Ambiente amb, string arquivo)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(arquivo))!);
+        if (Rodar(amb, "pg_dump", [.. Conexao(amb), "-F", "c", "-f", arquivo]) != 0 || !File.Exists(arquivo) || new FileInfo(arquivo).Length == 0)
+        {
+            Console.Error.WriteLine("✖ Não consegui copiar o banco (pg_dump).");
+            return 1;
+        }
+        Console.WriteLine($"✔ Cópia do banco antes da atualização: {arquivo}");
+        return 0;
+    }
+
+    /// <summary>
+    /// Volta o banco para a cópia feita antes da atualização, sem perguntar (o servidor já está desligado).
+    /// Seguro: a cópia é restaurada num banco NOVO; só se der tudo certo os nomes são trocados.
+    /// O banco com a atualização que falhou não é apagado: fica guardado com o nome {banco}_falhou_{data}.
+    /// </summary>
+    public static async Task<int> VoltarBancoAsync(Ambiente amb, string arquivo)
+    {
+        if (!File.Exists(arquivo)) { Console.Error.WriteLine($"✖ Não achei a cópia do banco: {arquivo}"); return 1; }
+        var b = new NpgsqlConnectionStringBuilder(amb.ConexaoBanco);
+        var banco = b.Database ?? throw new InvalidOperationException("Banco não informado.");
+        var temporario = banco + "_restaurando";
+        var guardado = $"{banco}_falhou_{DateTime.Now:yyyyMMdd_HHmmss}";
+        var manutencao = new NpgsqlConnectionStringBuilder(amb.ConexaoBanco) { Database = "postgres", Pooling = false }.ConnectionString;
+
+        await using (var c = new NpgsqlConnection(manutencao))
+        {
+            await c.OpenAsync();
+            var (collate, ctype, encoding) = (await c.ListarAsync(
+                "SELECT datcollate, datctype, pg_encoding_to_char(encoding) AS enc FROM pg_database WHERE datname = @banco",
+                r => (r.GetString(0), r.GetString(1), r.GetString(2)), new { banco })).Single();
+            await c.ExecutarAsync($"DROP DATABASE IF EXISTS {Id(temporario)}");
+            await c.ExecutarAsync($"CREATE DATABASE {Id(temporario)} TEMPLATE template0 ENCODING '{encoding}' LC_COLLATE '{collate.Replace("'", "''")}' LC_CTYPE '{ctype.Replace("'", "''")}'");
+        }
+
+        var destino = new NpgsqlConnectionStringBuilder(amb.ConexaoBanco) { Database = temporario };
+        var amTemp = new Ambiente { ConexaoBanco = destino.ConnectionString, PastaArmazenamento = amb.PastaArmazenamento, PastaDados = amb.PastaDados, Valores = amb.Valores };
+        if (Rodar(amTemp, "pg_restore", [.. Conexao(amTemp), "--no-owner", "--single-transaction", "--exit-on-error", arquivo]) != 0)
+        {
+            Console.Error.WriteLine("✖ pg_restore falhou: o banco atual NÃO foi trocado.");
+            await using var c = new NpgsqlConnection(manutencao);
+            await c.OpenAsync();
+            await c.ExecutarAsync($"DROP DATABASE IF EXISTS {Id(temporario)}");
+            return 1;
+        }
+
+        await using (var c = new NpgsqlConnection(manutencao))
+        {
+            await c.OpenAsync();
+            // Ninguém pode estar conectado para trocar o nome (o servidor da Central já foi desligado).
+            await c.ExecutarAsync("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = @banco AND pid <> pg_backend_pid()", new { banco });
+            await c.ExecutarAsync($"ALTER DATABASE {Id(banco)} RENAME TO {Id(guardado)}");
+            try { await c.ExecutarAsync($"ALTER DATABASE {Id(temporario)} RENAME TO {Id(banco)}"); }
+            catch
+            {
+                await c.ExecutarAsync($"ALTER DATABASE {Id(guardado)} RENAME TO {Id(banco)}");
+                throw;
+            }
+        }
+        Console.WriteLine($"✔ Banco voltou para a cópia de antes da atualização. O banco com a atualização que falhou ficou guardado como \"{guardado}\".");
+        return 0;
+    }
+
+    private static string Id(string nome) => "\"" + nome.Replace("\"", "\"\"") + "\"";
+
     private static void CopiarPasta(string origem, string destino)
     {
         foreach (var dir in Directory.GetDirectories(origem, "*", SearchOption.AllDirectories))

@@ -117,6 +117,13 @@ public class AtualizacaoTestes
         Assert.Contains("dotnet build", voltar);
         Assert.Contains("goto voltar", bat[bat.IndexOf("dotnet build CentralContabil.slnx", StringComparison.Ordinal)..]);
         Assert.Contains("migrar", bat);
+        // Cópia do banco logo antes do "migrar" e volta do banco se o "migrar" falhar.
+        var copia = bat.IndexOf("copiar-banco \"%COPIA_BANCO%\"", StringComparison.Ordinal);
+        var migrar = bat.IndexOf("\"%SERVIDOR%\" migrar", StringComparison.Ordinal);
+        Assert.True(copia > 0 && migrar > copia, "A cópia do banco precisa vir logo antes do migrar.");
+        Assert.Contains("set VOLTAR_BANCO=1 & goto voltar", bat[migrar..]);
+        Assert.True(voltar.IndexOf("voltar-banco \"%COPIA_BANCO%\"", StringComparison.Ordinal) is > 0 and var v
+                    && v < voltar.IndexOf("git reset", StringComparison.Ordinal), "O banco volta antes de voltar os arquivos (o comando só existe na versão nova).");
         var falhou = bat[bat.IndexOf(":falhou\r\n", StringComparison.Ordinal)..];
         Assert.Contains("call :ligar %APP_ABERTO%", falhou);
         Assert.Contains("ATUALIZAÇÃO NÃO FEITA", falhou);

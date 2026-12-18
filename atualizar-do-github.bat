@@ -5,7 +5,8 @@ rem ============================================================================
 rem Atualiza a Central a partir do GitHub SEM deixar o escritório sem servidor:
 rem  1. testa a versão nova numa pasta separada (.verificacao), com o servidor atual LIGADO;
 rem  2. só se todos os testes passarem, troca a versão, compila e atualiza o banco;
-rem  3. se a compilação ou o banco falharem, volta para a versão anterior e religa tudo.
+rem  3. faz uma cópia do banco antes de atualizá-lo;
+rem  4. se a compilação ou o banco falharem, volta para a versão anterior, volta o banco para a cópia e religa tudo.
 rem Uso: atualizar-do-github.bat            (branch etapa-1)
 rem      atualizar-do-github.bat OUTRA      (outra branch, para testes)
 rem ============================================================================
@@ -24,6 +25,8 @@ set LOG=logs\atualizar-do-github.log
 set SERVIDOR=src\CentralContabil.Servidor\bin\Release\net10.0\CentralContabil.Servidor.exe
 set VERIF=.verificacao
 set MOTIVO=
+set VOLTAR_BANCO=
+set COPIA_BANCO=
 echo ==== Atualizar do GitHub (%date% %time%) - branch %RAMO% ==== > %LOG%
 
 git remote get-url origin >nul 2>&1
@@ -80,8 +83,13 @@ if errorlevel 1 (set "MOTIVO=não consegui trocar os arquivos para a versão nov
 echo [4/5] Compilando e atualizando o banco...
 dotnet build CentralContabil.slnx -c Release -nologo -v:minimal >> %LOG% 2>&1
 if errorlevel 1 (set "MOTIVO=a compilação da versão nova falhou nesta pasta." & goto voltar)
+rem Cópia do banco ANTES de mexer nele: se a atualização do banco falhar, ele volta para esta cópia.
+for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set CARIMBO=%%t
+set COPIA_BANCO=backups\antes-de-atualizar\%CARIMBO%_%ANTIGA:~0,7%.dump
+"%SERVIDOR%" copiar-banco "%COPIA_BANCO%" >> %LOG% 2>&1
+if errorlevel 1 (set "MOTIVO=não consegui fazer a cópia do banco antes de atualizar; o banco não foi mexido." & goto voltar)
 "%SERVIDOR%" migrar >> %LOG% 2>&1
-if errorlevel 1 (set "MOTIVO=a atualização do banco de dados falhou." & goto voltar)
+if errorlevel 1 (set "MOTIVO=a atualização do banco de dados falhou." & set VOLTAR_BANCO=1 & goto voltar)
 
 echo [5/5] Ligando o servidor e o aplicativo...
 echo ATUALIZAR_DO_GITHUB_OK>> %LOG%
@@ -94,6 +102,11 @@ goto fim
 rem Volta os arquivos para a versão anterior (só arquivos do Git; .env, dados e logs não são tocados) e recompila.
 echo VOLTANDO_PARA %ANTIGA%>> %LOG%
 echo Algo falhou. Voltando para a versão anterior...
+if "%VOLTAR_BANCO%"=="1" (
+  echo Voltando o banco para a cópia de antes da atualização...
+  "%SERVIDOR%" voltar-banco "%COPIA_BANCO%" >> %LOG% 2>&1
+  if errorlevel 1 (echo BANCO_NAO_VOLTOU>> %LOG% & set "MOTIVO=%MOTIVO% ATENÇÃO: o banco NÃO voltou sozinho; a cópia está em %COPIA_BANCO%.") else (echo BANCO_VOLTOU>> %LOG%)
+)
 git reset -q --hard %ANTIGA% >> %LOG% 2>&1
 dotnet build CentralContabil.slnx -c Release -nologo -v:minimal >> %LOG% 2>&1
 if errorlevel 1 echo VERSAO_ANTERIOR_NAO_COMPILOU>> %LOG%
