@@ -10,7 +10,7 @@ public partial class AcessoEFluxosTestes
     private async Task<Guid> ArmazemDoBrunoAsync() => (await b.Empresas.ListarAsync(b.Admin, CnpjUm, null, null, null)).Single().Id;
     private async Task<Guid> OficinaDoBrunoAsync() => (await b.Empresas.ListarAsync(b.Admin, "Oficina do Bruno", null, null, null)).Single().Id;
 
-    private static AliquotasEfetivasDados Dados(params AliquotaAnexo[] anexos) => new(false, false, [.. anexos]);
+    private static AliquotasEfetivasDados Dados(AliquotaAnexo anexo) => new(false, false, [anexo]);
 
     [FatoComBanco] public async Task I01_GuardaPorCompetenciaEPreencheComAMaisRecente()
     {
@@ -41,7 +41,7 @@ public partial class AcessoEFluxosTestes
     {
         var armazem = await ArmazemDoBrunoAsync();
         await Assert.ThrowsAsync<ErroAcesso>(() => b.Aliquotas.ObterAsync(b.Ana, armazem, "2027-03"));
-        await Assert.ThrowsAsync<ErroAcesso>(() => b.Aliquotas.SalvarAsync(b.Ana, armazem, "2027-03", Dados(new("anexoI", 1m, 1m, null, null))));
+        await Assert.ThrowsAsync<ErroAcesso>(() => b.Aliquotas.SalvarAsync(b.Ana, armazem, "2027-03", Dados(new AliquotaAnexo("anexoI", 1m, 1m, null, null))));
         await Assert.ThrowsAsync<ErroAcesso>(() => b.Aliquotas.ListarAsync(b.Ana, armazem));
         Assert.NotNull(await b.Aliquotas.ObterAsync(b.Admin, armazem, "2027-03")); // administrador vê todas
     }
@@ -54,23 +54,23 @@ public partial class AcessoEFluxosTestes
             var e = await Assert.ThrowsAsync<ErroValidacao>(() => b.Aliquotas.SalvarAsync(b.Bruno, empresa ?? armazem, comp, d));
             Assert.Contains(trecho, e.Message);
         }
-        await Erro(Dados(new("anexoI", -1m, 1m, null, null)), "entre 0 e 100");
-        await Erro(Dados(new("anexoI", 100.5m, 1m, null, null)), "entre 0 e 100");
-        await Erro(Dados(new("anexoI", 1.12345m, 1m, null, null)), "4 casas");
-        await Erro(Dados(new("anexoVI", 1m, 1m, null, null)), "Anexo desconhecido");
-        await Erro(Dados(new("anexoI", 1m, 1m, 1m, null)), "só os anexos III, IV e V");
-        await Erro(Dados(new("anexoI", null, null, null, null)), "pelo menos um anexo");
-        await Erro(Dados(new("anexoI", 1m, 1m, null, null)), "Competência inválida", "2027-13");
+        await Erro(Dados(new AliquotaAnexo("anexoI", -1m, 1m, null, null)), "entre 0 e 100");
+        await Erro(Dados(new AliquotaAnexo("anexoI", 100.5m, 1m, null, null)), "entre 0 e 100");
+        await Erro(Dados(new AliquotaAnexo("anexoI", 1.12345m, 1m, null, null)), "4 casas");
+        await Erro(Dados(new AliquotaAnexo("anexoVI", 1m, 1m, null, null)), "Anexo desconhecido");
+        await Erro(Dados(new AliquotaAnexo("anexoI", 1m, 1m, 1m, null)), "só os anexos III, IV e V");
+        await Erro(Dados(new AliquotaAnexo("anexoI", null, null, null, null)), "pelo menos um anexo");
+        await Erro(Dados(new AliquotaAnexo("anexoI", 1m, 1m, null, null)), "Competência inválida", "2027-13");
         // A Oficina do Bruno é do Lucro Presumido: não tem alíquota efetiva do Simples.
-        await Erro(Dados(new("anexoI", 1m, 1m, null, null)), "não estava no Simples", "2027-05", await OficinaDoBrunoAsync());
+        await Erro(Dados(new AliquotaAnexo("anexoI", 1m, 1m, null, null)), "não estava no Simples", "2027-05", await OficinaDoBrunoAsync());
         // O Armazém só entrou no Simples em 2021.
-        await Erro(Dados(new("anexoI", 1m, 1m, null, null)), "não estava no Simples", "2020-06");
+        await Erro(Dados(new AliquotaAnexo("anexoI", 1m, 1m, null, null)), "não estava no Simples", "2020-06");
     }
 
     [FatoComBanco] public async Task I04_GuardarDeNovoSubstituiERegistraAntesEDepois()
     {
         var armazem = await ArmazemDoBrunoAsync();
-        var novo = await b.Aliquotas.SalvarAsync(b.Bruno, armazem, "2027-03", Dados(new("anexoII", 1.5m, 0.02m, null, null)));
+        var novo = await b.Aliquotas.SalvarAsync(b.Bruno, armazem, "2027-03", Dados(new AliquotaAnexo("anexoII", 1.5m, 0.02m, null, null)));
         Assert.Equal(["anexoII"], novo.Anexos.Select(a => a.Anexo).ToArray()); // o anexo I e o III de antes saíram
         Assert.False(novo.FatorR);
         Assert.Single(await b.Aliquotas.ListarAsync(b.Bruno, armazem)); // uma por competência

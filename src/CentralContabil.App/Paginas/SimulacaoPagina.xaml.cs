@@ -191,7 +191,6 @@ public partial class SimulacaoPagina : UserControl, IPagina
     }
 
     // ------------------------------------------------------------ alíquotas guardadas por empresa e competência
-    private static readonly CultureInfo Br = new("pt-BR");
     private static string Num(decimal? v) => v?.ToString("0.####", Br) ?? "";
     private string? Competencia => DataFato.SelectedDate?.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 

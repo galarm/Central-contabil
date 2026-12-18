@@ -173,7 +173,7 @@ public static class Backup
         {
             await c.OpenAsync();
             var copias = (await c.ListarAsync("SELECT datname FROM pg_database WHERE datname LIKE @p", r => r.GetString(0), new { p = banco + "\\_falhou\\_%" }))
-                .Where(padrao.IsMatch).OrderByDescending(n => n, StringComparer.Ordinal).ToList();
+                .Where(n => padrao.IsMatch(n)).OrderByDescending(n => n, StringComparer.Ordinal).ToList();
             foreach (var velho in copias.Skip(Math.Max(0, manterBancos)))
             {
                 await c.ExecutarAsync($"DROP DATABASE IF EXISTS {Id(velho)} WITH (FORCE)");
