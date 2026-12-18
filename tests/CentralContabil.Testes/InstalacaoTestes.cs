@@ -121,7 +121,7 @@ public class AtualizacaoTestes
         var copia = bat.IndexOf("copiar-banco \"%COPIA_BANCO%\"", StringComparison.Ordinal);
         var migrar = bat.IndexOf("\"%SERVIDOR%\" migrar", StringComparison.Ordinal);
         Assert.True(copia > 0 && migrar > copia, "A cópia do banco precisa vir logo antes do migrar.");
-        Assert.Contains("set VOLTAR_BANCO=1 & goto voltar", bat[migrar..]);
+        Assert.Contains("set \"VOLTAR_BANCO=1\" & goto voltar", bat[migrar..]);
         Assert.True(voltar.IndexOf("voltar-banco \"%COPIA_BANCO%\"", StringComparison.Ordinal) is > 0 and var v
                     && v < voltar.IndexOf("git reset", StringComparison.Ordinal), "O banco volta antes de voltar os arquivos (o comando só existe na versão nova).");
         var falhou = bat[bat.IndexOf(":falhou\r\n", StringComparison.Ordinal)..];
@@ -136,6 +136,16 @@ public class AtualizacaoTestes
 
 public class AtualizacaoProcessosTestes
 {
+    [Fact] public void SetAntesDeAmpersandUsaAspas()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d is not null && !File.Exists(Path.Combine(d.FullName, "CentralContabil.slnx"))) d = d.Parent;
+        var bat = File.ReadAllText(Path.Combine(d!.FullName, "atualizar-do-github.bat"));
+        // "set X=1 & ..." guarda "1 " (com espaço) e o if "%X%"=="1" falha: sempre set "X=1" & ...
+        var ruins = System.Text.RegularExpressions.Regex.Matches(bat, @"\bset [A-Z_]+=[^\r\n&]* &").Select(m => m.Value).ToList();
+        Assert.True(ruins.Count == 0, "Sem aspas antes de &: " + string.Join(" | ", ruins));
+    }
+
     [Fact] public void ConfereSeOServidorEstaLigadoSemCortarONome()
     {
         var d = new DirectoryInfo(AppContext.BaseDirectory);

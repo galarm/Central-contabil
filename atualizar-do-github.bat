@@ -89,7 +89,7 @@ set COPIA_BANCO=backups\antes-de-atualizar\%CARIMBO%_%ANTIGA:~0,7%.dump
 "%SERVIDOR%" copiar-banco "%COPIA_BANCO%" >> %LOG% 2>&1
 if errorlevel 1 (set "MOTIVO=não consegui fazer a cópia do banco antes de atualizar; o banco não foi mexido." & goto voltar)
 "%SERVIDOR%" migrar >> %LOG% 2>&1
-if errorlevel 1 (set "MOTIVO=a atualização do banco de dados falhou." & set VOLTAR_BANCO=1 & goto voltar)
+if errorlevel 1 (set "MOTIVO=a atualização do banco de dados falhou." & set "VOLTAR_BANCO=1" & goto voltar)
 
 echo [5/5] Ligando o servidor e o aplicativo...
 echo ATUALIZAR_DO_GITHUB_OK>> %LOG%
