@@ -53,7 +53,7 @@ public partial class AcessoEFluxosTestes
         await b.Obrigacoes.GerarAsync(b.Admin, "2027-10");
         async Task<List<ObrigacaoDto>> Doze() => await b.Obrigacoes.ListarAsync(b.Admin, "2027-10", null, "todas");
         var lista = await Doze();
-        Assert.NotEmpty(lista.Where(o => o.Nome == "DAS"));
+        Assert.Contains(lista, o => o.Nome == "DAS");
         Assert.All(lista.Where(o => o.Nome == "DCTFWeb"), o => Assert.Equal("2027-11-12", o.Vencimento));
         Assert.All(lista.Where(o => o.Nome == "DAS"), o => Assert.Equal("2027-11-22", o.Vencimento));
 
