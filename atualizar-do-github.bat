@@ -33,7 +33,7 @@ if errorlevel 1 (git status --short >> %LOG% & set "MOTIVO=há arquivos do proje
 
 rem Como estava antes: o aplicativo estava aberto?
 set APP_ABERTO=0
-tasklist /fi "imagename eq CentralContabil.exe" /fo csv /nh 2>nul | find /i ""CentralContabil.exe"" >nul && set APP_ABERTO=1
+tasklist /fi "imagename eq CentralContabil.exe" /fo csv /nh 2>nul | find /i "CentralContabil.exe" >nul && set APP_ABERTO=1
 for /f %%c in ('git rev-parse HEAD') do set ANTIGA=%%c
 echo Versão atual: %ANTIGA%>> %LOG%
 
@@ -122,7 +122,7 @@ if errorlevel 1 (
   if exist "%SERVIDOR%" (call iniciar-servidor.bat & echo SERVIDOR_RELIGADO>> %LOG%) else (echo SERVIDOR_NAO_COMPILADO>> %LOG%)
 ) else (echo SERVIDOR_JA_LIGADO>> %LOG%)
 if "%~1"=="1" (
-  tasklist /fi "imagename eq CentralContabil.exe" /fo csv /nh 2>nul | find /i ""CentralContabil.exe"" >nul || call iniciar-aplicativo.bat
+  tasklist /fi "imagename eq CentralContabil.exe" /fo csv /nh 2>nul | find /i "CentralContabil.exe" >nul || call iniciar-aplicativo.bat
 )
 exit /b 0
 
