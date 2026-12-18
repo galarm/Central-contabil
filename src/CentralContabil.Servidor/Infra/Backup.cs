@@ -159,6 +159,42 @@ public static class Backup
         return 0;
     }
 
+    /// <summary>
+    /// Retenção das cópias da atualização: mantém os <paramref name="manterBancos"/> bancos "{banco}_falhou_AAAAMMDD_HHMMSS"
+    /// mais recentes e as <paramref name="manterArquivos"/> cópias .dump mais recentes da pasta; apaga o resto e escreve o que apagou.
+    /// Só mexe em nomes exatamente nesse formato (nunca no banco principal nem em outros bancos).
+    /// </summary>
+    public static async Task<int> LimparCopiasAsync(Ambiente amb, string pastaCopias, int manterBancos = 3, int manterArquivos = 10)
+    {
+        var banco = new NpgsqlConnectionStringBuilder(amb.ConexaoBanco).Database ?? throw new InvalidOperationException("Banco não informado.");
+        var padrao = new System.Text.RegularExpressions.Regex("^" + System.Text.RegularExpressions.Regex.Escape(banco) + @"_falhou_\d{8}_\d{6}$");
+        var manutencao = new NpgsqlConnectionStringBuilder(amb.ConexaoBanco) { Database = "postgres", Pooling = false }.ConnectionString;
+        await using (var c = new NpgsqlConnection(manutencao))
+        {
+            await c.OpenAsync();
+            var copias = (await c.ListarAsync("SELECT datname FROM pg_database WHERE datname LIKE @p", r => r.GetString(0), new { p = banco + "\\_falhou\\_%" }))
+                .Where(padrao.IsMatch).OrderByDescending(n => n, StringComparer.Ordinal).ToList();
+            foreach (var velho in copias.Skip(Math.Max(0, manterBancos)))
+            {
+                await c.ExecutarAsync($"DROP DATABASE IF EXISTS {Id(velho)} WITH (FORCE)");
+                Console.WriteLine($"🗑 Banco de atualização que falhou apagado: {velho}");
+            }
+            Console.WriteLine($"  Bancos de atualização que falhou mantidos ({Math.Min(copias.Count, Math.Max(0, manterBancos))}): " +
+                              (copias.Count == 0 ? "nenhum" : string.Join(", ", copias.Take(Math.Max(0, manterBancos)))));
+        }
+        if (Directory.Exists(pastaCopias))
+        {
+            var dumps = Directory.GetFiles(pastaCopias, "*.dump").OrderByDescending(Path.GetFileName, StringComparer.Ordinal).ToList();
+            foreach (var velho in dumps.Skip(Math.Max(0, manterArquivos)))
+            {
+                File.Delete(velho);
+                Console.WriteLine($"🗑 Cópia de antes da atualização apagada: {Path.GetFileName(velho)}");
+            }
+            Console.WriteLine($"  Cópias de antes da atualização mantidas: {Math.Min(dumps.Count, Math.Max(0, manterArquivos))}");
+        }
+        return 0;
+    }
+
     private static string Id(string nome) => "\"" + nome.Replace("\"", "\"\"") + "\"";
 
     private static void CopiarPasta(string origem, string destino)

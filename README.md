@@ -70,7 +70,7 @@ Cada `.bat` escreve o que aconteceu em `logs\` (por exemplo `logs\preparar-banco
 
 | Arquivo | Quando usar |
 |---|---|
-| `atualizar-do-github.bat` | Baixa a versão mais nova do GitHub e testa à parte, **com o servidor ligado**. Só troca de versão se tudo passar. Faz uma cópia do banco logo antes de atualizá-lo (em `backups\antes-de-atualizar\`); se a compilação ou o banco falharem, volta para a versão anterior, volta o banco para a cópia e religa tudo |
+| `atualizar-do-github.bat` | Baixa a versão mais nova do GitHub e testa à parte, **com o servidor ligado**. Só troca de versão se tudo passar. Faz uma cópia do banco logo antes de atualizá-lo (em `backups\antes-de-atualizar\`); se a compilação ou o banco falharem, volta para a versão anterior, volta o banco para a cópia e religa tudo. Guarda só as 10 cópias mais recentes e os 3 bancos de atualização que falhou (`central_contabil_falhou_…`) mais recentes, e escreve no log o que apagou |
 | `atualizar-e-abrir.bat` | Depois de qualquer atualização: fecha tudo, compila, liga o servidor e abre o aplicativo |
 | `iniciar-servidor.bat` | Liga só o servidor (janela minimizada; fechar a janela desliga) |
 | `iniciar-aplicativo.bat` | Abre só o aplicativo neste PC |

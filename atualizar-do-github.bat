@@ -91,6 +91,8 @@ if errorlevel 1 (set "MOTIVO=não consegui fazer a cópia do banco antes de atua
 "%SERVIDOR%" migrar >> %LOG% 2>&1
 if errorlevel 1 (set "MOTIVO=a atualização do banco de dados falhou." & set "VOLTAR_BANCO=1" & goto voltar)
 
+rem Guarda só as 10 cópias mais recentes de antes-de-atualizar e os 3 bancos de atualização que falhou mais recentes.
+"%SERVIDOR%" limpar-copias >> %LOG% 2>&1
 echo [5/5] Ligando o servidor e o aplicativo...
 echo ATUALIZAR_DO_GITHUB_OK>> %LOG%
 call :ligar 1
@@ -107,6 +109,8 @@ if "%VOLTAR_BANCO%"=="1" (
   "%SERVIDOR%" voltar-banco "%COPIA_BANCO%" >> %LOG% 2>&1
   if errorlevel 1 (echo BANCO_NAO_VOLTOU>> %LOG% & set "MOTIVO=%MOTIVO% ATENÇÃO: o banco NÃO voltou sozinho; a cópia está em %COPIA_BANCO%.") else (echo BANCO_VOLTOU>> %LOG%)
 )
+rem Retenção das cópias, com a versão nova (que tem o comando); o banco que falhou acabou de virar uma cópia guardada.
+if "%VOLTAR_BANCO%"=="1" "%SERVIDOR%" limpar-copias >> %LOG% 2>&1
 git reset -q --hard %ANTIGA% >> %LOG% 2>&1
 dotnet build CentralContabil.slnx -c Release -nologo -v:minimal >> %LOG% 2>&1
 if errorlevel 1 echo VERSAO_ANTERIOR_NAO_COMPILOU>> %LOG%

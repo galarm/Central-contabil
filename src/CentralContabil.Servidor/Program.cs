@@ -56,6 +56,15 @@ if (comando is not null)
                 if (arq is null) { Console.Error.WriteLine("Informe o arquivo da cópia."); return 1; }
                 return Backup.CopiarBanco(amb, arq);
             }
+            case "limpar-copias":
+            {
+                // limpar-copias [--bancos N] [--arquivos N] [--pasta P]  (padrão: 3 bancos, 10 arquivos, backups\antes-de-atualizar)
+                string? Opcao(string nome) => args.SkipWhile(a => a != nome).Skip(1).FirstOrDefault();
+                var nb = int.TryParse(Opcao("--bancos"), out var x) ? x : 3;
+                var na = int.TryParse(Opcao("--arquivos"), out var y) ? y : 10;
+                var pasta = Opcao("--pasta") ?? Path.Combine("backups", "antes-de-atualizar");
+                return await Backup.LimparCopiasAsync(amb, pasta, nb, na);
+            }
             case "voltar-banco":
             {
                 var arq = args.SkipWhile(a => a != "voltar-banco").Skip(1).FirstOrDefault();
@@ -63,7 +72,7 @@ if (comando is not null)
                 return await Backup.VoltarBancoAsync(amb, arq);
             }
             default:
-                Console.Error.WriteLine($"Comando desconhecido: {comando}. Use: criar-banco, migrar, seed, backup, restaurar, remover-versao-antiga, copiar-banco, voltar-banco.");
+                Console.Error.WriteLine($"Comando desconhecido: {comando}. Use: criar-banco, migrar, seed, backup, restaurar, remover-versao-antiga, copiar-banco, voltar-banco, limpar-copias.");
                 return 1;
         }
     }

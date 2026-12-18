@@ -128,6 +128,10 @@ public class AtualizacaoTestes
         Assert.Contains("call :ligar %APP_ABERTO%", falhou);
         Assert.Contains("ATUALIZAÇÃO NÃO FEITA", falhou);
         Assert.Contains("A versão anterior continua funcionando", falhou);
+        // Retenção: depois de atualizar e depois de voltar o banco (antes de voltar os arquivos).
+        Assert.Contains("limpar-copias", bat[migrar..bat.IndexOf("[5/5]", StringComparison.Ordinal)]);
+        var limparNaVolta = voltar.IndexOf("limpar-copias", StringComparison.Ordinal);
+        Assert.True(limparNaVolta > 0 && limparNaVolta < voltar.IndexOf("git reset", StringComparison.Ordinal));
         // Religar: liga o servidor se ele estiver desligado.
         var ligar = bat[bat.IndexOf(":ligar\r\n", StringComparison.Ordinal)..];
         Assert.Contains("call iniciar-servidor.bat", ligar);

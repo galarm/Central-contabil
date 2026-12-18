@@ -56,4 +56,52 @@ public class VoltarBancoTestes
             try { Directory.Delete(pasta, true); } catch (IOException) { }
         }
     }
+
+    [FatoComBanco] public async Task LimpezaGuardaSoAsMaisRecentesENaoMexeEmOutrosBancos()
+    {
+        var env = Ambiente.LerArquivoEnv(Ambiente.AcharEnv(AppContext.BaseDirectory)!);
+        var nome = "central_teste_limpeza";
+        var conexao = new NpgsqlConnectionStringBuilder(BancoDeTeste.Conexao()!) { Database = nome, Pooling = false }.ConnectionString;
+        var manutencao = new NpgsqlConnectionStringBuilder(conexao) { Database = "postgres" }.ConnectionString;
+        var pasta = Path.Combine(Path.GetTempPath(), "central-limpeza-" + Guid.NewGuid().ToString("N"));
+        var amb = new Ambiente { ConexaoBanco = conexao, PastaArmazenamento = pasta, PastaDados = pasta, Valores = env };
+
+        async Task Sql(string sql) { await using var c = new NpgsqlConnection(manutencao); await c.OpenAsync(); await c.ExecutarAsync(sql); }
+        async Task<List<string>> Bancos() { await using var c = new NpgsqlConnection(manutencao); await c.OpenAsync();
+            return await c.ListarAsync($"SELECT datname FROM pg_database WHERE datname LIKE '{nome}%' ORDER BY 1", r => r.GetString(0)); }
+        async Task Limpar() { foreach (var b in await Bancos()) await Sql($"DROP DATABASE IF EXISTS \"{b}\" WITH (FORCE)"); }
+
+        string[] falhou = ["20270101_100000", "20270102_100000", "20270103_100000", "20270104_100000", "20270105_100000"];
+        await Limpar();
+        try
+        {
+            foreach (var f in falhou) await Sql($"CREATE DATABASE {nome}_falhou_{f}");
+            await Sql($"CREATE DATABASE {nome}_falhou_manual");   // fora do formato: não pode ser apagado
+            await Sql($"CREATE DATABASE {nome}x_falhou_20270101_000000"); // outro banco: não pode ser apagado
+            Directory.CreateDirectory(pasta);
+            for (var i = 1; i <= 12; i++) await File.WriteAllTextAsync(Path.Combine(pasta, $"202701{i:00}_100000_abc1234.dump"), "x");
+            await File.WriteAllTextAsync(Path.Combine(pasta, "leia-me.txt"), "não é cópia");
+
+            Assert.Equal(0, await Backup.LimparCopiasAsync(amb, pasta));
+
+            var bancos = await Bancos();
+            Assert.Equal([$"{nome}_falhou_20270103_100000", $"{nome}_falhou_20270104_100000", $"{nome}_falhou_20270105_100000", $"{nome}_falhou_manual"],
+                bancos.Where(b => b.StartsWith(nome + "_", StringComparison.Ordinal)).ToArray());
+            Assert.Contains($"{nome}x_falhou_20270101_000000", bancos);
+            var dumps = Directory.GetFiles(pasta, "*.dump").Select(Path.GetFileName).OrderBy(n => n).ToList();
+            Assert.Equal(10, dumps.Count);
+            Assert.Equal("20270103_100000_abc1234.dump", dumps[0]); // as 2 mais antigas saíram
+            Assert.True(File.Exists(Path.Combine(pasta, "leia-me.txt")));
+
+            // --bancos 0 apaga todas as cópias no formato (o que você pediu para os bancos de teste de hoje).
+            await Backup.LimparCopiasAsync(amb, pasta, 0, 10);
+            Assert.DoesNotContain(await Bancos(), b => System.Text.RegularExpressions.Regex.IsMatch(b, $"^{nome}_falhou_\\d{{8}}_\\d{{6}}$"));
+        }
+        finally
+        {
+            await Sql($"DROP DATABASE IF EXISTS {nome}x_falhou_20270101_000000 WITH (FORCE)");
+            await Limpar();
+            try { Directory.Delete(pasta, true); } catch (IOException) { }
+        }
+    }
 }
