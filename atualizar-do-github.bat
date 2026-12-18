@@ -12,7 +12,7 @@ rem ============================================================================
 rem O "git merge" pode trocar este próprio arquivo enquanto ele roda; por isso ele roda de uma cópia temporária.
 if /i not "%~1"=="--copia" (
   copy /y "%~f0" "%TEMP%\central-atualizar-do-github.bat" >nul
-  rem "call": assim quem chamou este .bat continua depois (o bloco inteiro já foi lido, então o exit /b abaixo é seguro).
+  rem call: assim quem chamou este .bat continua depois; o bloco inteiro já foi lido, então o exit /b abaixo é seguro.
   call "%TEMP%\central-atualizar-do-github.bat" --copia "%~dp0." %1
   exit /b
 )
