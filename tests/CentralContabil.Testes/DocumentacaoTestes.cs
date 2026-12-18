@@ -37,7 +37,7 @@ public class DocumentacaoTestes
         var readme = Readme();
         foreach (var trecho in new[] { ".NET 10", "PostgreSQL 19", "Java 25", ".env.example", "compilar.bat",
                                        "preparar-banco.bat", "testar.bat", "backup.bat", "restaurar.bat",
-                                       "preparar-calculadora.bat", "fora deste PC" })
+                                       "preparar-calculadora.bat", "fora deste computador", "agendar-backup.bat", "BACKUP_COPIA_DIR" })
             Assert.Contains(trecho, readme);
         // A ordem da primeira vez: compilar -> preparar banco -> testar -> abrir.
         var ordem = new[] { "| 1 | `compilar.bat`", "| 2 | `preparar-banco.bat`", "| 3 | `testar.bat`", "| 4 | `atualizar-e-abrir.bat`" }
