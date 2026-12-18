@@ -87,6 +87,9 @@
               <Button x:Name="ItemCatalogo" Style="{StaticResource BotaoMenu}" CommandParameter="catalogo" Click="Menu_Click" AutomationProperties.Name="Catálogo de obrigações">
                 <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE8F1;" Width="30" /><TextBlock Text="Catálogo de obrigações" Tag="rotulo" /></DockPanel>
               </Button>
+              <Button x:Name="ItemFeriados" Style="{StaticResource BotaoMenu}" CommandParameter="feriados" Click="Menu_Click" AutomationProperties.Name="Feriados">
+                <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE787;" Width="30" /><TextBlock Text="Feriados" Tag="rotulo" /></DockPanel>
+              </Button>
               <Button x:Name="ItemAtividades" Style="{StaticResource BotaoMenu}" CommandParameter="atividades" Click="Menu_Click" AutomationProperties.Name="Registro de atividades">
                 <DockPanel><TextBlock Style="{StaticResource Icone}" Text="&#xE81C;" Width="30" /><TextBlock Text="Registro de atividades" Tag="rotulo" /></DockPanel>
               </Button>

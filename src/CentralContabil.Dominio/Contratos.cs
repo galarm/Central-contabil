@@ -107,3 +107,9 @@ public sealed record PedidoConfirmarImportacao(string NomeArquivo, List<LinhaImp
 
 /// <summary>Se alguma linha confirmada tiver erro agora, nada é gravado (Importadas = 0) e ela volta em Recusadas.</summary>
 public sealed record ResultadoImportacao(int Importadas, List<LinhaImportacao> Recusadas);
+
+// ---------------- feriados
+public sealed record FeriadoDto(Guid Id, string Data, string Nome, string Abrangencia, string? Uf, string? Municipio);
+public sealed record FeriadoDados(string Data, string Nome, string Abrangencia, string? Uf, string? Municipio);
+/// <summary>Depois de salvar ou excluir um feriado: quantas obrigações pendentes tiveram o vencimento recalculado.</summary>
+public sealed record ResultadoFeriado(Guid? Id, int VencimentosRecalculados);

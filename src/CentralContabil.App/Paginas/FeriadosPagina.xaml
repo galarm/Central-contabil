@@ -1,0 +1,58 @@
+<UserControl x:Class="CentralContabil.App.Paginas.FeriadosPagina"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="ADMINISTRAÇÃO" Style="{StaticResource Sobrelinha}" Margin="0,0,0,8" />
+    <TextBlock Text="Feriados" Style="{StaticResource Titulo}" />
+    <TextBlock Style="{StaticResource Subtitulo}" TextWrapping="Wrap"
+               Text="Sábados, domingos e os feriados abaixo não contam como dia útil no cálculo dos vencimentos. Ao incluir, mudar ou excluir um feriado, os vencimentos das obrigações pendentes são recalculados (as concluídas não mudam)." />
+
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,10">
+          <TextBlock Text="Ano" Style="{StaticResource Rotulo}" Margin="0,0,10,0" VerticalAlignment="Center" />
+          <ComboBox x:Name="Ano" Width="110" SelectionChanged="Ano_SelectionChanged" AutomationProperties.Name="Ano" />
+          <TextBlock x:Name="Contagem" Style="{StaticResource Suave}" VerticalAlignment="Center" Margin="14,0,0,0" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="BotaoEditar" Content="Alterar" Style="{StaticResource BotaoSecundario}" Click="Editar_Click" IsEnabled="False" Margin="0,0,8,0" />
+            <Button x:Name="BotaoExcluir" Content="Excluir" Style="{StaticResource BotaoPerigo}" Click="Excluir_Click" IsEnabled="False" />
+          </StackPanel>
+        </DockPanel>
+        <DataGrid x:Name="Grade" MinHeight="260" SelectionChanged="Grade_SelectionChanged" MouseDoubleClick="Grade_DoubleClick">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="DATA" Binding="{Binding Data}" Width="110" />
+            <DataGridTextColumn Header="DIA" Binding="{Binding DiaSemana}" Width="120" />
+            <DataGridTextColumn Header="FERIADO" Binding="{Binding Nome}" Width="2*" />
+            <DataGridTextColumn Header="ABRANGÊNCIA" Binding="{Binding Abrangencia}" Width="130" />
+            <DataGridTextColumn Header="LOCAL" Binding="{Binding Local}" Width="1*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </StackPanel>
+    </Border>
+
+    <Border Style="{StaticResource Cartao}">
+      <StackPanel>
+        <TextBlock x:Name="TituloFormulario" Text="Novo feriado" Style="{StaticResource Secao}" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="170" /><ColumnDefinition Width="16" /><ColumnDefinition Width="2*" /><ColumnDefinition Width="16" />
+            <ColumnDefinition Width="150" /><ColumnDefinition Width="16" /><ColumnDefinition Width="70" /><ColumnDefinition Width="16" /><ColumnDefinition Width="1.2*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel><TextBlock Text="Data *" Style="{StaticResource Rotulo}" /><DatePicker x:Name="Data" AutomationProperties.Name="Data do feriado" /></StackPanel>
+          <StackPanel Grid.Column="2"><TextBlock Text="Nome *" Style="{StaticResource Rotulo}" /><TextBox x:Name="Nome" MaxLength="120" AutomationProperties.Name="Nome do feriado" /></StackPanel>
+          <StackPanel Grid.Column="4"><TextBlock Text="Abrangência *" Style="{StaticResource Rotulo}" />
+            <ComboBox x:Name="Abrangencia" SelectionChanged="Abrangencia_SelectionChanged" AutomationProperties.Name="Abrangência" /></StackPanel>
+          <StackPanel Grid.Column="6"><TextBlock Text="UF" Style="{StaticResource Rotulo}" /><TextBox x:Name="Uf" MaxLength="2" CharacterCasing="Upper" Text="MT" AutomationProperties.Name="UF" /></StackPanel>
+          <StackPanel Grid.Column="8"><TextBlock Text="Município" Style="{StaticResource Rotulo}" /><TextBox x:Name="Municipio" MaxLength="80" AutomationProperties.Name="Município" /></StackPanel>
+        </Grid>
+        <Border x:Name="CaixaErro" Style="{StaticResource MensagemErro}" Visibility="Collapsed" Margin="0,12,0,0">
+          <TextBlock x:Name="TextoErro" TextWrapping="Wrap" />
+        </Border>
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+          <Button x:Name="BotaoSalvar" Content="Incluir feriado" Click="Salvar_Click" />
+          <Button x:Name="BotaoCancelar" Content="Cancelar alteração" Style="{StaticResource BotaoSecundario}" Click="Cancelar_Click" Visibility="Collapsed" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

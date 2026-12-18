@@ -80,4 +80,9 @@ public static class Rotulos
     /// <summary>AAAA-MM-DD → DD/MM/AAAA</summary>
     public static string Data(string? iso) =>
         string.IsNullOrEmpty(iso) || iso.Length < 10 ? "—" : $"{iso[8..10]}/{iso[5..7]}/{iso[..4]}";
+
+    public static readonly IReadOnlyDictionary<string, string> Abrangencias = new Dictionary<string, string>
+    {
+        ["nacional"] = "Nacional", ["estadual"] = "Estadual", ["municipal"] = "Municipal",
+    };
 }

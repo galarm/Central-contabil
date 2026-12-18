@@ -94,6 +94,30 @@ public class VencimentoTestes
     [Fact] public void PostergaDomingoParaSegunda() => Assert.Equal("2026-09-21", Vencimento.Calcular("2026-08", Dia20));
     [Fact] public void Antecipa() => Assert.Equal("2026-09-18", Vencimento.Calcular("2026-08", Dia20 with { AjusteDiaUtil = "antecipar" }));
 
+    private static readonly HashSet<string> Feriados2027 =
+        ["2027-01-01", "2027-03-26", "2027-04-21", "2027-05-01", "2027-09-07", "2027-10-12", "2027-11-02", "2027-11-15", "2027-11-20", "2027-12-25"];
+
+    [Fact] public void FeriadoNaoEDiaUtil()
+    {
+        var dia21 = new RegraVencimento(21, 1, "postergar");
+        Assert.Equal("2027-04-21", Vencimento.Calcular("2027-03", dia21));                       // sem feriados: quarta-feira
+        Assert.Equal("2027-04-22", Vencimento.Calcular("2027-03", dia21, Feriados2027));         // Tiradentes → quinta
+        Assert.Equal("2027-04-20", Vencimento.Calcular("2027-03", dia21 with { AjusteDiaUtil = "antecipar" }, Feriados2027));
+        Assert.Equal("2027-04-21", Vencimento.Calcular("2027-03", dia21 with { AjusteDiaUtil = "manter" }, Feriados2027));
+    }
+
+    [Fact] public void FeriadoEmendadoComFimDeSemana()
+    {
+        // Paixão de Cristo (sexta 26/03/2027) + sábado + domingo de Páscoa → segunda 29; antecipando → quinta 25.
+        var dia26 = new RegraVencimento(26, 1, "postergar");
+        Assert.Equal("2027-03-29", Vencimento.Calcular("2027-02", dia26, Feriados2027));
+        Assert.Equal("2027-03-25", Vencimento.Calcular("2027-02", dia26 with { AjusteDiaUtil = "antecipar" }, Feriados2027));
+        // Proclamação da República numa segunda (15/11/2027) → terça 16.
+        Assert.Equal("2027-11-16", Vencimento.Calcular("2027-10", new RegraVencimento(15, 1, "postergar"), Feriados2027));
+        Assert.False(Vencimento.DiaUtil(new DateOnly(2027, 11, 15), Feriados2027));
+        Assert.True(Vencimento.DiaUtil(new DateOnly(2027, 11, 16), Feriados2027));
+    }
+
     [Fact] public void ViraDeAnoEUsaUltimoDiaDoMesCurto()
     {
         Assert.Equal("2027-01-20", Vencimento.Calcular("2026-12", Dia20 with { AjusteDiaUtil = "manter" }));

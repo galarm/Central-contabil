@@ -44,7 +44,7 @@ function Auditar($tela) {
     $script:totalProblemas += @($problemas).Count
 }
 
-$telas = @('Painel','Documentos','Obrigações','Empresas','Simulação CBS/IBS','Usuários','Distribuição da carteira','Catálogo de obrigações','Registro de atividades','Minha conta')
+$telas = @('Painel','Documentos','Obrigações','Empresas','Simulação CBS/IBS','Usuários','Distribuição da carteira','Catálogo de obrigações','Feriados','Registro de atividades','Minha conta')
 foreach ($t in $telas) {
     $cond = New-Object System.Windows.Automation.AndCondition(
         (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $CT::Button)),

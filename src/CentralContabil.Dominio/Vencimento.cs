@@ -7,9 +7,10 @@ public static class Vencimento
 {
     /// <summary>
     /// Vencimento de uma competência AAAA-MM → AAAA-MM-DD.
-    /// ATENÇÃO: considera só sábados e domingos; feriados ainda não entram.
+    /// Se cair em sábado, domingo ou feriado (datas AAAA-MM-DD em <paramref name="feriados"/>), antecipa ou posterga
+    /// até o dia útil mais próximo, conforme a regra ("manter" não mexe).
     /// </summary>
-    public static string Calcular(string competencia, RegraVencimento regra)
+    public static string Calcular(string competencia, RegraVencimento regra, IReadOnlySet<string>? feriados = null)
     {
         var inicio = new DateOnly(int.Parse(competencia[..4]), int.Parse(competencia[5..7]), 1)
             .AddMonths(regra.MesesAposCompetencia);
@@ -18,10 +19,14 @@ public static class Vencimento
         if (regra.AjusteDiaUtil != "manter")
         {
             var passo = regra.AjusteDiaUtil == "antecipar" ? -1 : 1;
-            while (data.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) data = data.AddDays(passo);
+            while (!DiaUtil(data, feriados)) data = data.AddDays(passo);
         }
         return data.ToString("yyyy-MM-dd");
     }
+
+    /// <summary>Dia útil: não é sábado, domingo nem feriado cadastrado.</summary>
+    public static bool DiaUtil(DateOnly d, IReadOnlySet<string>? feriados = null) =>
+        d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && !(feriados?.Contains(d.ToString("yyyy-MM-dd")) ?? false);
 
     public static bool CompetenciaValida(string? c) =>
         c is { Length: 7 } && c[4] == '-' && int.TryParse(c[..4], out var a) && a is > 1900 and < 3000 &&

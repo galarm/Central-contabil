@@ -66,6 +66,7 @@ public partial class PrincipalJanela : Window
         "usuarios" => new UsuariosPagina(),
         "distribuicao" => new CarteiraPagina(),
         "catalogo" => new CatalogoPagina(),
+        "feriados" => new FeriadosPagina(),
         "atividades" => new AtividadesPagina(),
         "conta" => new MinhaContaPagina(),
         _ => null,
@@ -119,7 +120,7 @@ public partial class PrincipalJanela : Window
     }
 
     private Button[] ItensMenu() =>
-        [ItemPainel, ItemDocumentos, ItemObrigacoes, ItemEmpresas, ItemSimulacaoCbs, ItemUsuarios, ItemDistribuicao, ItemCatalogo, ItemAtividades];
+        [ItemPainel, ItemDocumentos, ItemObrigacoes, ItemEmpresas, ItemSimulacaoCbs, ItemUsuarios, ItemDistribuicao, ItemCatalogo, ItemFeriados, ItemAtividades];
 
     /// <summary>Contador de documentos aguardando triagem, ao lado de "Documentos".</summary>
     public async Task AtualizarContadoresAsync()

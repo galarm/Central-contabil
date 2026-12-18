@@ -13,7 +13,7 @@
     </Grid>
     <Border Style="{StaticResource Mensagem}">
       <TextBlock TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left"
-                 Text="As regras de exemplo criadas pelo seed são só ilustrativas. Confira prazos e regimes com a legislação vigente antes de usar. Feriados ainda não são considerados nos vencimentos." />
+                 Text="As regras de exemplo criadas pelo seed são só ilustrativas. Confira prazos e regimes com a legislação vigente antes de usar. Sábados, domingos e os feriados cadastrados em Administração &gt; Feriados não contam como dia útil nos vencimentos." />
     </Border>
     <Border Style="{StaticResource Cartao}">
       <StackPanel>

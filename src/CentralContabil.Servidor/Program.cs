@@ -105,6 +105,7 @@ builder.Services.AddSingleton<PainelServico>();
 builder.Services.AddSingleton<ICalculadoraSimples>(new CalculadoraHttp(amb.CalculadoraUrl));
 builder.Services.AddSingleton<SimulacoesServico>();
 builder.Services.AddSingleton<ImportacaoEmpresasServico>();
+builder.Services.AddSingleton<FeriadosServico>();
 
 var app = builder.Build();
 var log = app.Logger;
@@ -184,6 +185,11 @@ api.MapPut("/empresas/{id:guid}", async (Guid id, EmpresaDados p, HttpContext h,
 api.MapPost("/empresas/{id:guid}/regime", async (Guid id, PedidoMudarRegime p, HttpContext h, EmpresasServico s) => { await s.MudarRegimeAsync(U(h), id, p); return Results.NoContent(); });
 api.MapPost("/empresas/{id:guid}/contatos", async (Guid id, PedidoNovoContato p, HttpContext h, EmpresasServico s) => { await s.AdicionarContatoAsync(U(h), id, p); return Results.NoContent(); });
 api.MapPost("/contatos/{id:guid}/alternar", async (Guid id, HttpContext h, EmpresasServico s) => { await s.AlternarContatoAsync(U(h), id); return Results.NoContent(); });
+// feriados (todos veem; só o administrador altera)
+api.MapGet("/feriados", (int? ano, FeriadosServico s) => s.ListarAsync(ano));
+api.MapPost("/feriados", (FeriadoDados d, HttpContext h, FeriadosServico s) => s.SalvarAsync(U(h), null, d));
+api.MapPut("/feriados/{id:guid}", (Guid id, FeriadoDados d, HttpContext h, FeriadosServico s) => s.SalvarAsync(U(h), id, d));
+api.MapDelete("/feriados/{id:guid}", (Guid id, HttpContext h, FeriadosServico s) => s.ExcluirAsync(U(h), id));
 // importação por planilha: prévia (não grava) e confirmação (grava só as linhas marcadas)
 api.MapGet("/empresas/importacao/modelo", () =>
     Results.File(ImportacaoEmpresasServico.Modelo(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "modelo-importacao-empresas.xlsx"));

@@ -94,6 +94,18 @@ Em **Empresas > Importar planilha** (só administrador):
 3. Marque as linhas e clique em **Importar**. Só as marcadas são gravadas, depois de validadas de novo.
    Se alguma ficou com erro nesse meio-tempo, nada é gravado. Cada empresa importada fica no Registro de atividades.
 
+## 4.2 Feriados e vencimentos
+
+Em **Administração > Feriados** (só administrador) ficam os feriados nacionais, estaduais (ex.: MT) e
+municipais (ex.: Cuiabá/MT). Os **nacionais de 2027** já vêm cadastrados; Carnaval e Corpus Christi são
+ponto facultativo e não entram (inclua à mão se o escritório quiser tratá-los como feriado).
+
+- Sábado, domingo e **qualquer feriado cadastrado** não são dias úteis: o vencimento é antecipado ou
+  postergado conforme a regra do catálogo ("manter" não mexe).
+- Ao incluir, alterar ou excluir um feriado, os vencimentos das obrigações **pendentes** são recalculados
+  na hora (as concluídas não mudam) e cada mudança vai para o Registro de atividades.
+- Os feriados de cada ano novo precisam ser cadastrados (a lista oficial sai no fim do ano anterior).
+
 ## 5. Calculadora CBS/IBS (Simples Nacional)
 
 A tela **Simulação CBS/IBS** usa a calculadora oficial da Receita

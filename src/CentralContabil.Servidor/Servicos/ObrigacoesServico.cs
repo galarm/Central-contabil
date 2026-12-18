@@ -108,6 +108,7 @@ public sealed class ObrigacoesServico(Bd bd, Relogio relogio)
             """, r => (EmpresaId: r.Ler<Guid>("empresa_id"), UsuarioId: r.Ler<Guid>("usuario_id"), Area: r.Ler<string>("area"), Nome: r.Ler<string>("nome"))))
             .ToLookup(x => x.EmpresaId);
 
+        var feriados = await FeriadosServico.DatasAsync(c);
         int criadas = 0, existentes = 0;
         var semRegime = new List<string>();
         await using var tx = await c.BeginTransactionAsync();
@@ -123,7 +124,7 @@ public sealed class ObrigacoesServico(Bd bd, Relogio relogio)
                 if (resp.UsuarioId == Guid.Empty) resp = daEmpresa.FirstOrDefault(a => a.Area == "geral");
                 if (resp.UsuarioId == Guid.Empty) resp = daEmpresa.FirstOrDefault();
                 var temResp = resp.UsuarioId != Guid.Empty;
-                var venc = Vencimento.Calcular(competencia, new RegraVencimento(r.DiaVencimento, r.MesesAposCompetencia, r.AjusteDiaUtil));
+                var venc = Vencimento.Calcular(competencia, new RegraVencimento(r.DiaVencimento, r.MesesAposCompetencia, r.AjusteDiaUtil), feriados);
                 var novoId = await c.EscalarAsync<Guid?>("""
                     INSERT INTO obrigacoes (empresa_id, regra_id, competencia, vencimento, responsavel_id)
                     VALUES (@e, @r, @comp, @venc::date, @resp) ON CONFLICT DO NOTHING RETURNING id

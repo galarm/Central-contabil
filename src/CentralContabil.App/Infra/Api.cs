@@ -88,6 +88,18 @@ public sealed class Api
     public Task Put(string caminho, object corpo) => Enviar(() => _http.PutAsJsonAsync(caminho, corpo, Json));
     public Task Delete(string caminho) => Enviar(() => _http.DeleteAsync(caminho));
 
+    public async Task<T> Put<T>(string caminho, object corpo)
+    {
+        var r = await Enviar(() => _http.PutAsJsonAsync(caminho, corpo, Json));
+        return (await r.Content.ReadFromJsonAsync<T>(Json))!;
+    }
+
+    public async Task<T> Delete<T>(string caminho)
+    {
+        var r = await Enviar(() => _http.DeleteAsync(caminho));
+        return (await r.Content.ReadFromJsonAsync<T>(Json))!;
+    }
+
     public async Task<ResultadoEnvio> EnviarArquivo(string caminhoArquivo, IDictionary<string, string?> campos)
     {
         using var form = new MultipartFormDataContent();
