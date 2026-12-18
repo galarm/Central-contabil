@@ -126,3 +126,16 @@ public class AtualizacaoTestes
         Assert.Contains("call iniciar-servidor.bat", ligar);
     }
 }
+
+public class AtualizacaoProcessosTestes
+{
+    [Fact] public void ConfereSeOServidorEstaLigadoSemCortarONome()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d is not null && !File.Exists(Path.Combine(d.FullName, "CentralContabil.slnx"))) d = d.Parent;
+        var bat = File.ReadAllText(Path.Combine(d!.FullName, "atualizar-do-github.bat"));
+        // O tasklist em formato de tabela corta "CentralContabil.Servidor.exe"; em CSV o nome vem inteiro.
+        foreach (var linha in bat.Split("\r\n").Where(l => l.Contains("tasklist")))
+            Assert.Contains("/fo csv", linha);
+    }
+}
